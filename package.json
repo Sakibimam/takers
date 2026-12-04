@@ -1,0 +1,20 @@
+{
+  "name": "takers",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "e2e": "node scripts/e2e.cjs",
+    "keeper": "node keeper/index.cjs",
+    "test": "node --test keeper/parse.test.cjs",
+    "build": "next build web",
+    "dev": "next dev web"
+  },
+  "dependencies": {
+    "@pm-amm/sdk": "0.2.0",
+    "@solana/web3.js": "^1.98.0",
+    "@anchor-lang/core": "^1.0.0",
+    "@solana/spl-token": "^0.4.0",
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3"
+  }
+}
