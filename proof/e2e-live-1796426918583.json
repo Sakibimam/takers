@@ -1,0 +1,24 @@
+{
+  "finished": "2026-12-04T23:28:38.583Z",
+  "cluster": "devnet",
+  "program": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "vaults": {},
+  "pyth": {
+    "vault": "9vt4dVjR8k2cY8nfYn612gb5nT6vaxv8N4SPvYaN7CU1",
+    "market": "DsXTMQ3voD7bv2g6SNxL8fT8erMPm23WtDUrYfayn6gU",
+    "winnerStake": 9.87,
+    "claimWinner": "S claim winner (keeper YES stake)"
+  },
+  "signatures": [
+    {
+      "label": "S claim winner (keeper YES stake)",
+      "sig": "677RUM23pMaKZSe2r7hgKKwm8ckbVHiKiuP88PFMruS3Qxbsb5HawQvPti2qdTsEAbJVmMj8hAHtgxBLzGBBKrUQ",
+      "url": "https://solscan.io/tx/677RUM23pMaKZSe2r7hgKKwm8ckbVHiKiuP88PFMruS3Qxbsb5HawQvPti2qdTsEAbJVmMj8hAHtgxBLzGBBKrUQ?cluster=devnet"
+    },
+    {
+      "label": "S carol claimWinnings",
+      "sig": "5bFE8v4yZGHiyLMJYvhXBExcb31MiZ5dxKWESFdQSHedrFtRDqBiskows9VzwgsBSxfGx2bK5zmdFwQopBAnSChE",
+      "url": "https://solscan.io/tx/5bFE8v4yZGHiyLMJYvhXBExcb31MiZ5dxKWESFdQSHedrFtRDqBiskows9VzwgsBSxfGx2bK5zmdFwQopBAnSChE?cluster=devnet"
+    }
+  ]
+}
