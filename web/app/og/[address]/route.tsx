@@ -39,7 +39,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ address
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", background: C.paper, display: "flex", flexDirection: "column", padding: "56px 64px", color: C.ink }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `4px double ${C.ink}`, paddingBottom: 16 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `4px solid ${C.ink}`, paddingBottom: 16 }}>
           <div style={{ fontFamily: "Display", fontSize: 44, display: "flex" }}>TAKERS<span style={{ color: C.signal }}>?</span></div>
           <div style={{ fontSize: 22, color: C.ink2, display: "flex" }}>{PHASE_LABEL[bet.phase]}{bet.kind === "bet" ? ` · pot ${usd(pot(bet))} mUSDC` : ""}</div>
         </div>

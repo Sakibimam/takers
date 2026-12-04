@@ -63,7 +63,9 @@ async function main() {
   const alice = burner('alice'), bob = burner('bob'), carol = burner('carol'), mallory = burner('mallory');
   const team = [alice, bob, carol, mallory].map((b) => b.kp.publicKey.toBase58());
   fs.mkdirSync(path.join(__dirname, '..', 'proof'), { recursive: true });
-  fs.writeFileSync(path.join(__dirname, '..', 'proof', 'team-wallets.json'), JSON.stringify(team, null, 1));
+  const twf = path.join(__dirname, '..', 'proof', 'team-wallets.json');
+  const known = fs.existsSync(twf) ? JSON.parse(fs.readFileSync(twf, 'utf8')) : [];
+  fs.writeFileSync(twf, JSON.stringify([...new Set([...known, ...team])], null, 1));
   // 1. burners funded: SOL capped at 0.01 each, mUSDC from the faucet
   await step('fund', async () => {
     for (const [u, sol, need] of [[alice, 0.01, 50], [bob, 0.01, 50], [carol, 0.01, 20], [mallory, 0.004, 0]]) {

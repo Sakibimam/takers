@@ -313,6 +313,7 @@ img { display: block; }
 @media (max-width: 960px) {
   .board-grid, .bet-grid { grid-template-columns: minmax(0, 1fr); }
   .rail { position: static; }
+  .bet-grid > .panel { order: -1; }
   .board-head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
