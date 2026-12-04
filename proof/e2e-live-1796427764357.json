@@ -1,0 +1,75 @@
+{
+  "finished": "2026-12-04T23:42:44.357Z",
+  "cluster": "devnet",
+  "program": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "vaults": {},
+  "pyth": {
+    "vault": "DShGUpQY7PuMqSyD2Hfd8y6Zf9axQsKzgYuLBn33ybRV",
+    "market": "4XwBvNgRjEQGvAMF3HTqeL3T5G5BypmbTwWzx13wZM9G",
+    "winnerStake": 30,
+    "claimWinner": "L claim winner",
+    "claimLoser": "L claim loser"
+  },
+  "signatures": [
+    {
+      "label": "guarded swap on 5pv2Cj",
+      "sig": "5kFNgztaWXr99pATXp1wQUS9GQTAc1oKT7fzyTNEAiAmZuvTqM7BAoEHk1T4tfo93ENme3yzxeryZiF1QAUwHb4M",
+      "url": "https://solscan.io/tx/5kFNgztaWXr99pATXp1wQUS9GQTAc1oKT7fzyTNEAiAmZuvTqM7BAoEHk1T4tfo93ENme3yzxeryZiF1QAUwHb4M?cluster=devnet"
+    },
+    {
+      "label": "L create",
+      "sig": "FgotXYf7RVjZvKnkWriBMy1ciWGjNR9o95avoZ9RBxqoiUvPZcbFKKTMR1HvciQzA4c5xNZKNnYupXCGkgg8JoC",
+      "url": "https://solscan.io/tx/FgotXYf7RVjZvKnkWriBMy1ciWGjNR9o95avoZ9RBxqoiUvPZcbFKKTMR1HvciQzA4c5xNZKNnYupXCGkgg8JoC?cluster=devnet"
+    },
+    {
+      "label": "L alice YES 30",
+      "sig": "22sSkPN9WKqCZsPqreGPfYq2sJYb1UiXAxYibWy6s6sutbbJYN87iJEMmM2n1CBfmSq4LJb9ixY1kCzy6QeQwa65",
+      "url": "https://solscan.io/tx/22sSkPN9WKqCZsPqreGPfYq2sJYb1UiXAxYibWy6s6sutbbJYN87iJEMmM2n1CBfmSq4LJb9ixY1kCzy6QeQwa65?cluster=devnet"
+    },
+    {
+      "label": "L bob NO 20",
+      "sig": "4nSoJFAcKCBsrq9yHhuPnTvXgRr26wku2HCoumXwMYKRXm8o7PNqLm9xTqj5bmdDsdLqb5zQEzU1Tq9RtW8iEDMN",
+      "url": "https://solscan.io/tx/4nSoJFAcKCBsrq9yHhuPnTvXgRr26wku2HCoumXwMYKRXm8o7PNqLm9xTqj5bmdDsdLqb5zQEzU1Tq9RtW8iEDMN?cluster=devnet"
+    },
+    {
+      "label": "L launch",
+      "sig": "31GBqo31YM9bJsSssGho3wzvfGo2DjVE22pj8r1DwA9TGKYScJTzeyASJdrvARsoiypBFVHXG9X6w84Taw2jePkk",
+      "url": "https://solscan.io/tx/31GBqo31YM9bJsSssGho3wzvfGo2DjVE22pj8r1DwA9TGKYScJTzeyASJdrvARsoiypBFVHXG9X6w84Taw2jePkk?cluster=devnet"
+    },
+    {
+      "label": "L carol buys 5 mUSDC YES",
+      "sig": "zfvG6G8MQFXSXa2TTk5Lw9y4Pbtx5EjJLPJXic25sr9ybDd7PwtbRMhLP3UJgSsvzaP1Yr4dbdoWhWcjCCkPL89",
+      "url": "https://solscan.io/tx/zfvG6G8MQFXSXa2TTk5Lw9y4Pbtx5EjJLPJXic25sr9ybDd7PwtbRMhLP3UJgSsvzaP1Yr4dbdoWhWcjCCkPL89?cluster=devnet"
+    },
+    {
+      "label": "L carol guarded swap on the idle market",
+      "sig": "35RwLDnyAFFDJMkXyrdEowfxLPpkNRN9uFdS5nXjFpAWm9wHHQKrE8G7uepG3uVY8mFLdZByXkj2DkWN97rMrq2D",
+      "url": "https://solscan.io/tx/35RwLDnyAFFDJMkXyrdEowfxLPpkNRN9uFdS5nXjFpAWm9wHHQKrE8G7uepG3uVY8mFLdZByXkj2DkWN97rMrq2D?cluster=devnet"
+    },
+    {
+      "label": "L resolve (deadline reading memo)",
+      "sig": "2BiCLWwdvZzUjVG9qgs4ggcBcU4iJUU1STUkFJDxNPGAJb8o9fBVCnEGxmzXEexQBRApZ2UzSXiZTE51hUPwbxAR",
+      "url": "https://solscan.io/tx/2BiCLWwdvZzUjVG9qgs4ggcBcU4iJUU1STUkFJDxNPGAJb8o9fBVCnEGxmzXEexQBRApZ2UzSXiZTE51hUPwbxAR?cluster=devnet"
+    },
+    {
+      "label": "L settle",
+      "sig": "PJCyrPTXZUUGFvNRHrGsTpht7KiM1m3MvqEFu9BxpPi2Jein7XgCjqA8wFCwSuyDXj2hw8SJmNPvStvz9xVsyS9",
+      "url": "https://solscan.io/tx/PJCyrPTXZUUGFvNRHrGsTpht7KiM1m3MvqEFu9BxpPi2Jein7XgCjqA8wFCwSuyDXj2hw8SJmNPvStvz9xVsyS9?cluster=devnet"
+    },
+    {
+      "label": "L claim winner",
+      "sig": "2qujJX36nJpDU8DNQnCYkoJ87GQcpTk4psipECvYSmCfoz6jffkqbncP1uWydFukzM1VifbLmWW3wsGXmKv4xJAq",
+      "url": "https://solscan.io/tx/2qujJX36nJpDU8DNQnCYkoJ87GQcpTk4psipECvYSmCfoz6jffkqbncP1uWydFukzM1VifbLmWW3wsGXmKv4xJAq?cluster=devnet"
+    },
+    {
+      "label": "L claim loser",
+      "sig": "3kxBh9gcbztRkWh4EdLxvow93zyR4xa8k7DSjPih94x8uwDM7aZaGXdNPto94BYGtpnQ19CD1qfFAGmfr7q9C4iN",
+      "url": "https://solscan.io/tx/3kxBh9gcbztRkWh4EdLxvow93zyR4xa8k7DSjPih94x8uwDM7aZaGXdNPto94BYGtpnQ19CD1qfFAGmfr7q9C4iN?cluster=devnet"
+    },
+    {
+      "label": "L carol claimWinnings",
+      "sig": "3bBFFxVZFUxd7cYBMjC8xWqao3gUQsDTxhNf4uuTy3K1yGMXQaSqXXnpNceZrppNSXKuBX4wZQjkGMPLj2cDYFQc",
+      "url": "https://solscan.io/tx/3bBFFxVZFUxd7cYBMjC8xWqao3gUQsDTxhNf4uuTy3K1yGMXQaSqXXnpNceZrppNSXKuBX4wZQjkGMPLj2cDYFQc?cluster=devnet"
+    }
+  ]
+}
