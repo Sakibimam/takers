@@ -40,6 +40,22 @@ pnpm --dir web dev              # the app on http://localhost:3000
 | `scripts/takers-e2e.cjs` | devnet proof with must-fail checks |
 | `web/` | the app: board, bet page, new, proof, Solana Action |
 
+## Proof on devnet
+
+Program `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`, mock USDC `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`. `pnpm e2e` runs three vaults end to end and writes `proof/e2e-<timestamp>.json` with every signature and a Solscan link:
+
+| Vault | Settlement | Result |
+|---|---|---|
+| `8p1TuHqwNFiJXefiqiCDwyRnr7A2P9wpwwt6J78gZCPu` | Pyth push oracle, cross-checked on Coinbase | SOL 61.002063 at slot 477530415 written into the resolve Memo; the winner took 54.95 mUSDC on a 20 stake, the loser 0, market vault and bet vault both drained to under 0.0001 |
+| `HPBobQxg2RWpyE7rNJcpUcfAbzwr6anu5cskJxBxVctb` | concession signed by the losing wallet | winner claimed the whole 20 mUSDC pot; a concession signed by a wallet with no stake was rejected |
+| `9JQobwaDsZr4ZzuKQxYHdZoNtbUr6RwqhfiGx8GNb2r8` | nobody resolves | a stranger voided it after the grace window and both sides got 5 mUSDC back |
+
+Rejected on chain with the program's own error codes: committing after the window (`CommitPhaseClosed`), resolving before expiry (`MarketNotExpired`), resolving from a non-resolver wallet (`Unauthorized`). `pnpm verify-proof` re-reads the claims from chain and fails when the payout expectation is flipped.
+
+Live on the board: ETH/BTC above 0.031395 on 2027-06-04 (market `5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH`, opens at 42.28%), Bills beat Patriots and Eagles beat Cardinals for NFL Sunday (seeded from ESPN moneylines with the vig removed, settled from the ESPN final score).
+
+Swap quotes on a market nobody has touched recently use the liquidity of the last accrual, and `minOutput` comes from the program's own simulated answer with a wider retry: on a short market left idle 81 s the snapshot formula overstated the output by 58.7%, the accrual-aware quote was within 1.2%, and the guarded swap landed (`pnpm stale-swap`).
+
 ## Why pm-AMM
 
 An escrow needs a trusted person and has no price. Parimutuel has no price until close and no exit. An order book is empty once the two arguers have filled each other. LMSR needs a subsidy with a fixed worst-case loss. pm-AMM depth shrinks as the deadline nears (L_eff = L_0 sqrt(T - t)), the case the Paradigm paper was written for, and Bet Vault v2 proves a winner never gets back less than their stake when the pool is capped at the favourite's share.
