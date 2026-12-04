@@ -31,7 +31,7 @@ async function ingest() {
     try {
       const mt = await src.tweet(m.id); if (!mt.replyToId) { st.replied[m.id] = 'no-parent'; continue; }
       const pt = await src.tweet(mt.replyToId);
-      const spec = await K.buildSpec({ parentText: pt.text, parentAuthor: pt.author, parentId: pt.id, mention: text, mentionAuthor: (m.author && m.author.screenName) || mt.author, mentionId: m.id });
+      const spec = await K.buildSpec({ parentText: pt.text, parentAuthor: pt.author, parentId: pt.id, addressed: pt.replyTo, mention: text, mentionAuthor: (m.author && m.author.screenName) || mt.author, mentionId: m.id });
       if (!spec) { st.replied[m.id] = 'unparsed'; continue; }
       if (spec.src === 'judge') {
         await reply(m.id, 'Open the terms and confirm in one tap: ' + APP + '/new?tw=' + pt.id);
