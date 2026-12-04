@@ -26,7 +26,9 @@ function marketState(m: MarketAccount, endTs: number) {
   const now = Math.floor(Date.now() / 1000);
   const x = i80f48ToNumber(m.reserveYes), y = i80f48ToNumber(m.reserveNo);
   const lEff = i80f48ToNumber(m.lZero) * Math.sqrt(Math.max(endTs - now, 1));
-  return { x, y, lEff, price: priceFromReserves(x, y, lEff) };
+  // Reserves are a snapshot from the last accrual: size swap quotes with the liquidity of that moment, not of now.
+  const lEffQuote = i80f48ToNumber(m.lZero) * Math.sqrt(Math.max(endTs - Number(m.lastAccrualTs.toString()), 1));
+  return { x, y, lEff, lEffQuote, price: priceFromReserves(x, y, lEff) };
 }
 
 export default function TradePanel({ bet, onBet }: { bet: Bet; onBet: (b: Bet) => void }) {
@@ -101,11 +103,11 @@ export default function TradePanel({ bet, onBet }: { bet: Bet; onBet: (b: Bet) =
   const quote = useMemo(() => {
     if (!st || amt <= 0) return null;
     if (mode === "buy") {
-      const est = estimateSwapOutput(st.x, st.y, st.lEff, amt * 1e6 * 0.98, side);
+      const est = estimateSwapOutput(st.x, st.y, st.lEffQuote, amt * 1e6 * 0.98, side);
       const shares = est.output / 1e6;
       return { shares, avg: shares > 0 ? amt / shares : 0, after: est.priceAfter, minOut: Math.floor(est.output * 0.99), fee: amt * 0.02, out: shares };
     }
-    const est = estimateSwapOutput(st.x, st.y, st.lEff, amt * 1e6, side === "yes" ? "no" : "yes");
+    const est = estimateSwapOutput(st.x, st.y, st.lEffQuote, amt * 1e6, side === "yes" ? "no" : "yes");
     const usdcOut = (est.output * 0.98) / 1e6;
     return { shares: amt, avg: amt > 0 ? usdcOut / amt : 0, after: est.priceAfter, minOut: Math.floor(est.output * 0.98 * 0.99), fee: (est.output * 0.02) / 1e6, out: usdcOut };
   }, [st, amt, mode, side]);

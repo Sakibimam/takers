@@ -96,7 +96,7 @@ async function main() {
     let lastIngest = 0;
     for (;;) {
       try { await K.tick(log); if (Date.now() - lastIngest > 60000) { lastIngest = Date.now(); await ingest(); } } catch (e) { log('loop error', e.message); }
-      await core.sleep(15000);
+      await core.sleep(30000);
     }
   }
   console.log('usage: node keeper/takers-keeper.cjs run|tick|ingest|catalogue [T1..T10]|rule <vault> yes|no [note]|proof');
