@@ -37,7 +37,7 @@ pnpm --dir web dev              # the app on http://localhost:3000
 | `lib/keeper.cjs` | seed odds, create, top-up, launch, resolve, settle, void, concession check |
 | `lib/board.cjs` | read model for the app and the traction numbers |
 | `keeper/parse.cjs` | the `bet?` grammar and claim classifier |
-| `scripts/e2e.cjs` | devnet proof with must-fail checks |
+| `scripts/takers-e2e.cjs` | devnet proof with must-fail checks |
 | `web/` | the app: board, bet page, new, proof, Solana Action |
 
 ## Why pm-AMM

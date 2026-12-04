@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "e2e": "node scripts/e2e.cjs",
+    "e2e": "node scripts/takers-e2e.cjs",
     "keeper": "node keeper/index.cjs",
     "test": "node --test keeper/parse.test.cjs",
     "build": "next build web",
