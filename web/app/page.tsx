@@ -1,0 +1,96 @@
+import Link from "next/link";
+import BoardRow from "@/components/BoardRow";
+import Refresher from "@/components/Refresher";
+import { listBets, trail } from "@/lib/server";
+import { pot, tab, usd } from "@/lib/format";
+import type { Bet, TrailPoint } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+const TABS = [
+  { id: "live", label: "Live" },
+  { id: "opening", label: "Taking stakes" },
+  { id: "settled", label: "Settled" },
+] as const;
+
+export default async function Board({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const sp = await searchParams;
+  let bets: Bet[] = [];
+  let failed = false;
+  try { bets = await listBets(); } catch { failed = true; }
+  const by = { live: [] as Bet[], opening: [] as Bet[], settled: [] as Bet[] };
+  for (const b of bets) by[tab(b)].push(b);
+  const want = TABS.find((t) => t.id === sp.tab)?.id;
+  const active = want ?? (by.live.length ? "live" : by.opening.length ? "opening" : by.settled.length ? "settled" : "live");
+  const rows = by[active];
+  const trails = await Promise.all(
+    rows.map((b) => (b.market && b.phase !== "opening" ? trail(b.market, b.endTs, b.priceBps, b.launchBps, b.createdAt).catch(() => null) : Promise.resolve(null))),
+  );
+  const staked = bets.reduce((a, b) => a + pot(b), 0);
+
+  return (
+    <main className="page">
+      <div className="board-head">
+        <div>
+          <span className="kicker">Arguments from X, settled on Solana</span>
+          <h1 className="h1">Put your money where your <em>mouth</em> is</h1>
+          <p className="lede">Someone replies &ldquo;bet?&rdquo; under an argument. Takers turns it into a funded bet with odds both sides can see, and anyone can take a side until the source settles it.</p>
+        </div>
+        <Link href="/new" className="btn signal">Start a bet</Link>
+      </div>
+
+      <div className="board-grid">
+        <section aria-label="Bets">
+          <nav className="tabs" role="tablist">
+            {TABS.map((t) => (
+              <Link key={t.id} href={`/?tab=${t.id}`} role="tab" aria-selected={t.id === active} scroll={false}>
+                {t.label} <span className="n">{by[t.id].length}</span>
+              </Link>
+            ))}
+          </nav>
+          {failed ? (
+            <div className="empty" aria-live="polite">
+              <span className="big">Reading the board from Solana</span>
+              <p>Every bet here comes straight from the pm-AMM program on devnet, with no database in between. The board fills in as soon as the node answers.</p>
+              <Refresher url="/api/bets" />
+            </div>
+          ) : rows.length ? (
+            rows.map((b, i) => <BoardRow key={b.address} bet={b} trail={trails[i] as TrailPoint[] | null} />)
+          ) : (
+            <div className="empty">
+              <span className="big">{active === "live" ? "Nobody is trading an argument this minute" : active === "opening" ? "No bet is taking stakes right now" : "Nothing has settled yet"}</span>
+              <p>
+                {active === "settled"
+                  ? "Settled bets land here with the source reading and the transaction that paid the winners."
+                  : "Paste an argument from X and Takers sets the odds, funds the pot and opens it to both sides."}
+              </p>
+              <Link className="btn sm" href="/new">Turn an argument into a bet</Link>
+            </div>
+          )}
+        </section>
+
+        <aside className="rail" aria-label="How Takers works">
+          <div className="panel quiet">
+            <h3>On the board</h3>
+            <dl className="tally">
+              <div><dt>Live</dt><dd>{by.live.length}</dd></div>
+              <div><dt>Taking stakes</dt><dd>{by.opening.length}</dd></div>
+              <div><dt>Settled</dt><dd>{by.settled.length}</dd></div>
+              <div><dt>Staked mUSDC</dt><dd>{usd(staked, 0)}</dd></div>
+            </dl>
+          </div>
+          <div className="panel quiet">
+            <h3>How a reply becomes a bet</h3>
+            <ol className="howto">
+              <li><span>Someone replies <b>bet?</b> to a claim on X and tags <b>@takersbet</b>.</span></li>
+              <li><span>Takers reads the claim, names the source that settles it (Pyth, ESPN, or the two people) and opens a pot on Solana.</span></li>
+              <li><span>Each side backs their handle. Stakes set the odds; half the pot becomes a market anyone can trade.</span></li>
+              <li><span>The source reading lands on chain in the resolve transaction and winners claim the pot.</span></li>
+            </ol>
+          </div>
+          <Link className="btn ghost block" href="/proof">See the traction on chain</Link>
+        </aside>
+      </div>
+    </main>
+  );
+}
