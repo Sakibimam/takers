@@ -1,3 +1,4 @@
+import { simulateSwapOutput } from "@/lib/simulate";
 import { getBet, lib, rootRequire } from "@/lib/server";
 import { corners, pct, usd } from "@/lib/format";
 import type { Bet } from "@/lib/types";
@@ -86,8 +87,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ address
       const x = math.i80f48ToNumber(m.reserveYes), y = math.i80f48ToNumber(m.reserveNo);
       const lEff = math.i80f48ToNumber(m.lZero) * Math.sqrt(Math.max(bet.endTs - now, 1));
       const est = math.estimateSwapOutput(x, y, lEff, raw * 0.98, side);
+      const simOut = await simulateSwapOutput(client, conn, signer, mk, side === "yes" ? "usdcToYes" : "usdcToNo", raw);
+      const minOutput = simOut != null ? Math.floor(simOut * 0.95) : Math.floor(est.output * 0.9);
       ixs.push(ata(core.USDC, signer), ata(client.yesMint(mk), signer), ata(client.noMint(mk), signer), ata(core.USDC, m.authority), ata(core.USDC, PROTOCOL_DAO));
-      ixs.push(await client.ix.swap({ signer, market: mk, direction: side === "yes" ? "usdcToYes" : "usdcToNo", amountIn: raw, minOutput: Math.floor(est.output * 0.99), creatorAuthority: m.authority }));
+      ixs.push(await client.ix.swap({ signer, market: mk, direction: side === "yes" ? "usdcToYes" : "usdcToNo", amountIn: raw, minOutput, creatorAuthority: m.authority }));
       message = `Bought ${usd(est.output / 1e6)} ${side.toUpperCase()} shares on ${side === "yes" ? c.yes : c.no}.`;
     } else {
       return out({ message: "This bet no longer takes positions." }, 400);

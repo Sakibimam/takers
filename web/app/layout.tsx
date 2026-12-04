@@ -9,7 +9,7 @@ const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader
 const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3111"),
+  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
   title: { default: "Takers: reply bet? and it is on", template: "%s · Takers" },
   description: "Someone replies bet? under an argument on X. Takers turns it into a funded, odds-set bet on Solana that anyone can take a side on until it settles.",
 };

@@ -51,7 +51,97 @@ async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>, waitM
   return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("chain read still running")), waitMs))]);
 }
 
-export const listBets = () => cached<Bet[]>("bets", 10_000, () => lib("board").listBets());
+export const listBets = () => cached<Bet[]>("bets", 10_000, () => withGpaFallback(() => lib("board").listBets(), listBetsViaSigs));
+
+/** Keyed RPCs on free tiers (Alchemy) refuse getProgramAccounts; lib/board needs it. Retry without it. */
+async function withGpaFallback<T>(primary: () => Promise<T>, fallback: () => Promise<T>): Promise<T> {
+  try { return await primary(); } catch (e) {
+    if (/getProgramAccounts|not available|-32600|-32601|403|410/i.test(String((e as Error)?.message || e))) return fallback();
+    throw e;
+  }
+}
+
+const known = { addrs: new Set<string>(), seen: new Set<string>(), newest: undefined as string | undefined };
+(() => { const d = fromDisk<{ addrs: string[]; newest?: string }>("known"); if (d?.val) { d.val.addrs.forEach((a) => known.addrs.add(a)); known.newest = d.val.newest; } })();
+/**
+ * Every Takers bet without getProgramAccounts: walk the keeper's signatures, keep the create transactions
+ * (their Memo carries {"v":1,"tw":...} and no "res"), and take the program-owned accounts they wrote.
+ */
+async function listBetsViaSigs(): Promise<Bet[]> {
+  const board = lib("board"), core = lib("core");
+  const conn = core.connection();
+  const keeper = board.keeperPk();
+  const program = core.PROGRAM.toBase58(), memo = core.MEMO.toBase58();
+  const fresh: { signature: string; err: unknown }[] = [];
+  let before: string | undefined;
+  for (let i = 0; i < 5; i++) {
+    const page = await core.retry("sigs", () => conn.getSignaturesForAddress(keeper, { before, until: known.newest, limit: 1000 }, "confirmed"));
+    fresh.push(...page);
+    if (page.length < 1000) break;
+    before = page[page.length - 1].signature;
+  }
+  for (const s of fresh) {
+    if (s.err || known.seen.has(s.signature)) continue;
+    known.seen.add(s.signature);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tx: any = await core.retry("tx", () => conn.getParsedTransaction(s.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }));
+    if (!tx) continue;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const memos = tx.transaction.message.instructions.filter((ix: any) => ix.programId.toBase58() === memo && typeof ix.parsed === "string").map((ix: any) => ix.parsed as string);
+    if (!memos.some((m: string) => /"v":1/.test(m) && /"tw":/.test(m) && !/"res":1/.test(m))) continue;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const cands = tx.transaction.message.accountKeys.filter((k: any) => k.writable && !k.signer).map((k: any) => k.pubkey);
+    const infos = await core.retry("acct", () => conn.getMultipleAccountsInfo(cands));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    infos.forEach((inf: any, i: number) => { if (inf && inf.owner.toBase58() === program) known.addrs.add(cands[i].toBase58()); });
+  }
+  if (fresh.length) known.newest = fresh[0].signature;
+  toDisk("known", Date.now(), { addrs: [...known.addrs], newest: known.newest });
+  const out: Bet[] = [];
+  for (const a of known.addrs) {
+    const b = await board.getBet(a, conn).catch(() => null);
+    if (b && b.createdSig && !/^probe/.test(b.name)) out.push(b);
+  }
+  return out.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+/** proof() without getProgramAccounts: committers from BetCommit transactions on each vault, trades from lib tradesOf. */
+async function proofViaSigs(): Promise<Proof> {
+  const board = lib("board"), core = lib("core");
+  const conn = core.connection();
+  const { PublicKey } = req("@solana/web3.js");
+  const bets = await listBets();
+  const team = new Set<string>([...board.teamWallets(), board.keeperPk().toBase58()]);
+  const committers = new Map<string, number>();
+  const usdc = core.USDC.toBase58();
+  for (const b of bets.filter((x) => x.kind === "bet")) {
+    const sigs = await core.retry("sigs", () => conn.getSignaturesForAddress(new PublicKey(b.address), { limit: 1000 }, "confirmed"));
+    for (const s of sigs) {
+      if (s.err) continue;
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const tx: any = await core.retry("tx", () => conn.getTransaction(s.signature, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }));
+      if (!tx?.meta || !(tx.meta.logMessages || []).some((l: string) => /Instruction: BetCommit$/.test(l))) continue;
+      const keys = tx.transaction.message.staticAccountKeys || tx.transaction.message.accountKeys;
+      const signer = keys[0].toBase58();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const bal = (arr: any[]) => (arr || []).filter((x) => x.owner === signer && x.mint === usdc).reduce((a, x) => a + Number(x.uiTokenAmount.amount), 0);
+      committers.set(signer, (committers.get(signer) || 0) + Math.max(0, bal(tx.meta.preTokenBalances) - bal(tx.meta.postTokenBalances)) / 1e6);
+    }
+  }
+  const trades: Proof["recent"] = [];
+  for (const b of bets) if (b.market) for (const t of await board.tradesOf(conn, new PublicKey(b.market))) trades.push({ ...t, market: b.market });
+  const outside = (w: string) => !team.has(w);
+  const signers = new Set(trades.map((t) => t.signer));
+  const volume = trades.reduce((a, t) => a + t.usdc, 0);
+  return {
+    bets: bets.length, settled: bets.filter((b) => b.settled).length,
+    committers: committers.size, committersOutside: [...committers.keys()].filter(outside).length,
+    swapSigners: signers.size, swapSignersOutside: [...signers].filter(outside).length,
+    trades: trades.length, tradesOutside: trades.filter((t) => outside(t.signer)).length,
+    volumeUsdc: volume, feesUsdc: volume * 0.02, committedUsdc: [...committers.values()].reduce((a, v) => a + v, 0),
+    teamWallets: [...team], recent: trades.sort((a, b) => b.time - a.time).slice(0, 20), at: Math.floor(Date.now() / 1000),
+  };
+}
 export const getBet = async (address: string): Promise<Bet | null> => {
   const hit = (await listBetsIfCached())?.find((b) => b.address === address);
   return cached<Bet | null>("bet:" + address, 10_000, () => lib("board").getBet(address), hit ? 0 : 9000).catch((e) => { if (hit) return hit; throw e; });
@@ -60,7 +150,7 @@ async function listBetsIfCached() {
   const e = (store.get("bets") as Entry<Bet[]> | undefined) ?? fromDisk<Bet[]>("bets");
   return e?.val;
 }
-export const proof = () => cached<Proof>("proof", 30_000, () => lib("board").proof(), 15000);
+export const proof = () => cached<Proof>("proof", 30_000, () => withGpaFallback(() => lib("board").proof(), proofViaSigs), 15000);
 
 /** Fresh read for one bet after a transaction; falls back to the cached record when the RPC is busy. */
 export async function freshBet(address: string): Promise<Bet | null> {

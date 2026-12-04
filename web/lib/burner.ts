@@ -10,7 +10,8 @@ import { PmAmmClient } from "@pm-amm/sdk";
 import bs58 from "bs58";
 
 export const DEVNET = {
-  rpc: process.env.NEXT_PUBLIC_RPC_URL || "https://solana-devnet.api.onfinality.io/public",
+  rpc: process.env.NEXT_PUBLIC_RPC_URL || (typeof window !== "undefined" ? window.location.origin + "/api/rpc" : "https://api.devnet.solana.com"),
+  ws: process.env.NEXT_PUBLIC_WS_URL || "wss://api.devnet.solana.com/",
   programId: new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"),
   usdcMint: new PublicKey("3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ"),
   faucetUrl: "https://pm-amm-devnet.vercel.app/api/faucet",

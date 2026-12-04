@@ -238,7 +238,7 @@ img { display: block; }
 .ledger > div { display: flex; justify-content: space-between; gap: var(--s3); padding: 7px 0; border-bottom: 1px dashed var(--rule); }
 .ledger > div:last-child { border-bottom: 0; }
 .ledger dt { color: var(--ink-2); }
-.ledger dd { margin: 0; font-family: var(--font-mono); font-weight: 500; text-align: right; }
+.ledger dd { margin: 0; font-family: var(--font-mono); font-weight: 500; text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .ledger dd.big { font-size: 18px; }
 .ledger dd.win { color: var(--win); }
 .note { font-size: 13px; line-height: 1.45; padding: var(--s3); border-radius: var(--r-control); border: 1px solid var(--rule); background: var(--paper-2); margin: var(--s3) 0; }

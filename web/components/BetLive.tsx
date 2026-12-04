@@ -9,7 +9,7 @@ import { SRC_LABEL, acctUrl, corners, dateUtc, pot, short, timeLeft, txUrl, usd,
 import type { Bet, TrailPoint } from "@/lib/types";
 
 const HIDE = new Set(["v", "res", "sig", "at", "sigB58"]);
-const LABEL: Record<string, string> = { src: "Source", how: "Settled by", price: "Reading", publish: "Published", slot: "Slot", side: "Outcome", score: "Final score", value: "Reading", url: "Source URL", feed: "Feed", conceded: "Conceded side", by: "Signed by", arbiter: "Arbiter", note: "Note", count: "Count" };
+const LABEL: Record<string, string> = { acct: "Price account", cmp: "Condition", strike: "Strike", xchk: "Cross-checked with", xv: "Cross-check reading", src: "Source", how: "Settled by", price: "Reading", publish: "Published", slot: "Slot", side: "Outcome", score: "Final score", value: "Reading", url: "Source URL", feed: "Feed", conceded: "Conceded side", by: "Signed by", arbiter: "Arbiter", note: "Note", count: "Count" };
 
 function Reading({ bet }: { bet: Bet }) {
   const r = bet.resolution;
@@ -20,7 +20,7 @@ function Reading({ bet }: { bet: Bet }) {
     if (k === "side") return v === "yes" ? `yes, ${c.yes}` : v === "no" ? `no, ${c.no}` : String(v);
     if (k === "publish" && typeof v === "number") return dateUtc(v);
     if ((k === "url") && typeof v === "string") return <a className="link" href={v} target="_blank" rel="noreferrer">{v.replace(/^https?:\/\//, "").slice(0, 48)}</a>;
-    if ((k === "by" || k === "arbiter") && typeof v === "string") return short(v, 5);
+    if ((k === "by" || k === "arbiter" || k === "acct") && typeof v === "string" && v.length > 30) return short(v, 5);
     if (k === "src") return SRC_LABEL[v as Bet["src"]] ?? String(v);
     return String(v);
   };

@@ -31,7 +31,7 @@ export const useTakersWallet = () => {
 };
 
 function Inner({ children }: { children: ReactNode }) {
-  const connection = useMemo(() => new Connection(DEVNET.rpc, { commitment: "confirmed", fetch: patientFetch, disableRetryOnRateLimit: true }), []);
+  const connection = useMemo(() => new Connection(DEVNET.rpc, { commitment: "confirmed", wsEndpoint: DEVNET.ws, fetch: patientFetch, disableRetryOnRateLimit: true }), []);
   const adapter = useWallet();
   const anchorWallet = useAnchorWallet();
   const [kp, setKp] = useState<Keypair | null>(null);
@@ -91,7 +91,7 @@ function Inner({ children }: { children: ReactNode }) {
 
 export default function Providers({ children }: { children: ReactNode }) {
   return (
-    <ConnectionProvider endpoint={DEVNET.rpc} config={{ commitment: "confirmed", fetch: patientFetch, disableRetryOnRateLimit: true }}>
+    <ConnectionProvider endpoint={DEVNET.rpc} config={{ commitment: "confirmed", wsEndpoint: DEVNET.ws, fetch: patientFetch, disableRetryOnRateLimit: true }}>
       <WalletProvider wallets={[]} autoConnect>
         <Inner>{children}</Inner>
       </WalletProvider>

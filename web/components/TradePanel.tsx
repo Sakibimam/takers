@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { mapAnchorError, type MarketAccount } from "@pm-amm/sdk";
+import { swapWithGuard } from "@/lib/simulate";
 import { estimateSwapOutput, i80f48ToNumber, priceFromReserves } from "@pm-amm/sdk/math";
 import { useTakersWallet, sigB58 } from "./WalletProvider";
 import { SRC_LABEL, corners, txUrl, usd } from "@/lib/format";
@@ -233,7 +234,7 @@ export default function TradePanel({ bet, onBet }: { bet: Bet; onBet: (b: Bet) =
           onClick={() => {
             const raw = mode === "buy" ? Math.floor(amt * 1e6) : Number(BigInt(Math.floor(amt * 1e6)) > (side === "yes" ? pos!.yesRaw : pos!.noRaw) ? (side === "yes" ? pos!.yesRaw : pos!.noRaw) : BigInt(Math.floor(amt * 1e6)));
             const dir = mode === "buy" ? (side === "yes" ? "usdcToYes" : "usdcToNo") : side === "yes" ? "yesToUsdc" : "noToUsdc";
-            run(mode === "buy" ? "Buying" : "Selling", () => w.client!.send.swap(marketPk!, dir, raw, quote!.minOut),
+            run(mode === "buy" ? "Buying" : "Selling", () => swapWithGuard(w.client!, w.client!.connection, marketPk!, dir as "usdcToYes" | "usdcToNo" | "yesToUsdc" | "noToUsdc", raw, quote!.minOut),
               mode === "buy" ? `Bought ${usd(quote!.shares)} ${side.toUpperCase()} shares on ${name(side)}.` : `Sold for ${usd(quote!.out)} mUSDC.`);
           }}>
           {mode === "buy" ? `Buy ${name(side)} for ${usd(amt, 0)}` : `Sell ${usd(amt)} shares`}
