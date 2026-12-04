@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "e2e": "node scripts/takers-e2e.cjs",
-    "keeper": "node keeper/index.cjs",
+    "keeper": "node keeper/takers-keeper.cjs",
     "test": "node --test keeper/parse.test.cjs",
     "build": "next build web",
     "dev": "next dev web"

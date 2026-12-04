@@ -99,6 +99,6 @@ async function main() {
       await core.sleep(15000);
     }
   }
-  console.log('usage: node keeper/index.cjs run|tick|ingest|catalogue [T1..T10]|rule <vault> yes|no [note]|proof');
+  console.log('usage: node keeper/takers-keeper.cjs run|tick|ingest|catalogue [T1..T10]|rule <vault> yes|no [note]|proof');
 }
 main().then(() => process.exit(0)).catch((e) => { console.error(e.stack || e.message); process.exit(1); });

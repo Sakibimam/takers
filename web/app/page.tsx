@@ -44,7 +44,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
           <nav className="tabs" role="tablist">
             {TABS.map((t) => (
               <Link key={t.id} href={`/?tab=${t.id}`} role="tab" aria-selected={t.id === active} scroll={false}>
-                {t.label} <span className="n">{by[t.id].length}</span>
+                {t.label} {failed ? null : <span className="n">{by[t.id].length}</span>}
               </Link>
             ))}
           </nav>
@@ -73,10 +73,10 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
           <div className="panel quiet">
             <h3>On the board</h3>
             <dl className="tally">
-              <div><dt>Live</dt><dd>{by.live.length}</dd></div>
-              <div><dt>Taking stakes</dt><dd>{by.opening.length}</dd></div>
-              <div><dt>Settled</dt><dd>{by.settled.length}</dd></div>
-              <div><dt>Staked mUSDC</dt><dd>{usd(staked, 0)}</dd></div>
+              <div><dt>Live</dt><dd>{failed ? "..." : by.live.length}</dd></div>
+              <div><dt>Taking stakes</dt><dd>{failed ? "..." : by.opening.length}</dd></div>
+              <div><dt>Settled</dt><dd>{failed ? "..." : by.settled.length}</dd></div>
+              <div><dt>Staked mUSDC</dt><dd>{failed ? "..." : usd(staked, 0)}</dd></div>
             </dl>
           </div>
           <div className="panel quiet">

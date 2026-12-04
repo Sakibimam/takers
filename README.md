@@ -21,8 +21,8 @@ cp .env.example .env.local      # KEEPER_KEYPAIR=<path to a keypair json>, never
 pnpm test                       # parser tests against the six real posts
 pnpm e2e                        # devnet: create, commit, launch, trade, resolve from Pyth, concede, void, claim
 node scripts/verify-proof.cjs   # re-reads the latest proof from chain, no new transactions
-node keeper/index.cjs catalogue # launch catalogue from live readings
-node keeper/index.cjs run       # keeper loop: ingest mentions, launch, resolve, settle, void
+node keeper/takers-keeper.cjs catalogue # launch catalogue from live readings
+node keeper/takers-keeper.cjs run       # keeper loop: ingest mentions, launch, resolve, settle, void
 pnpm --dir web dev              # the app on http://localhost:3000
 ```
 
