@@ -5,7 +5,7 @@ import FaceOff from "./FaceOff";
 import Chip from "./Chip";
 import Spark from "./Spark";
 import TradePanel from "./TradePanel";
-import { SRC_LABEL, acctUrl, clock, corners, dateUtc, isoUtc, pot, short, timeLeft, txUrl, usd, winnerName } from "@/lib/format";
+import { SRC_LABEL, acctUrl, clock, corners, dateUtc, isoUtc, pot, short, timeLeft, txUrl, usd, winner } from "@/lib/format";
 import type { Bet, TrailPoint } from "@/lib/types";
 
 const HIDE = new Set(["v", "res", "sig", "at", "sigB58"]);
@@ -22,7 +22,7 @@ function Reading({ bet }: { bet: Bet }) {
     if (coinbase && k === "value") return `${String(v)} USD`;
     if (k === "xchk" && v === "pyth") return "Pyth price feed on Solana";
     if ((k === "t" || k === "xpub") && typeof v === "number") return isoUtc(v);
-    if (k === "side") return v === "yes" ? `yes, ${c.yes}` : v === "no" ? `no, ${c.no}` : String(v);
+    if (k === "side") return v === "yes" ? `YES, ${c.yes}` : v === "no" ? `NO, ${c.no}` : String(v);
     if (k === "publish" && typeof v === "number") return dateUtc(v);
     if ((k === "url") && typeof v === "string") return <a className="link" href={v} target="_blank" rel="noreferrer">{v.replace(/^https?:\/\//, "").slice(0, 48)}</a>;
     if ((k === "by" || k === "arbiter" || k === "acct" || k === "xacct") && typeof v === "string" && v.length > 30) return short(v, 5);
@@ -64,7 +64,7 @@ export default function BetLive({ initial, trail }: { initial: Bet; trail: Trail
     setBet((prev) => ({ ...b, priceBps: b.market ? prev.priceBps : b.priceBps }));
     if (b.readAt && b.readAt > (priceAtRef.current ?? 0) && !b.market) { priceAtRef.current = b.readAt; setPriceAt(b.readAt); }
   };
-  const win = winnerName(bet);
+  const win = winner(bet);
   const p = pot(bet);
   const ended = bet.phase !== "opening" && bet.phase !== "launching" && bet.phase !== "live";
 
@@ -92,8 +92,8 @@ export default function BetLive({ initial, trail }: { initial: Bet; trail: Trail
           {win || bet.resolution ? (
             <section className="verdict" aria-label="Result">
               <span className="kicker">Result from {SRC_LABEL[bet.src]}</span>
-              <span className="w">{win ? <><em>{win}</em> wins</> : bet.voided ? "Void, stakes refunded" : "Resolved"}</span>
-              {bet.kind === "bet" && bet.payoutPool ? <span style={{ color: "var(--ink-2)" }}>Payout pool <b className="mono" style={{ color: "var(--ink)" }}>{usd(bet.payoutPool)} mUSDC</b> split pro rata among {win ?? "the bettors"}.</span> : null}
+              <span className="w">{win ? (win.who ? <><em>{win.who}</em> wins</> : <><em>{win.S}</em> wins: {win.title}</>) : bet.voided ? "Void, stakes refunded" : "Resolved"}</span>
+              {bet.kind === "bet" && bet.payoutPool ? <span style={{ color: "var(--ink-2)" }}>Payout pool <b className="mono" style={{ color: "var(--ink)" }}>{usd(bet.payoutPool)} mUSDC</b> split pro rata among {win ? win.who ?? `${win.S} backers` : "the bettors"}.</span> : null}
               <Reading bet={bet} />
             </section>
           ) : bet.voided ? (
@@ -102,7 +102,7 @@ export default function BetLive({ initial, trail }: { initial: Bet; trail: Trail
 
           {pts && pts.length > 2 ? (
             <section className="chart" aria-label="Price history">
-              <div className="chart-head"><span className="kicker">{corners(bet).yes} odds, from swaps on chain</span><span className="mono" style={{ fontSize: 13 }}>{pts.length - (bet.launchBps ? 2 : 1)} trades</span></div>
+              <div className="chart-head"><span className="kicker">YES odds, from swaps on chain</span><span className="mono" style={{ fontSize: 13 }}>{pts.length - (bet.launchBps ? 2 : 1)} trades</span></div>
               <Spark pts={pts} w={640} h={180} axis />
             </section>
           ) : null}

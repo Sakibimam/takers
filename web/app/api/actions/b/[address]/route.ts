@@ -1,6 +1,6 @@
 import { simulateSwapOutput } from "@/lib/simulate";
 import { getBet, lib, rootRequire } from "@/lib/server";
-import { corners, pct, usd } from "@/lib/format";
+import { corners, headline, pct, sideLabel, usd } from "@/lib/format";
 import type { Bet } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -31,19 +31,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ address:
   return out({
     type: "action",
     icon: `${origin}/og/${address}`,
-    title: `${c.yes} vs ${c.no}`,
-    description: `${bet.name} ${c.yes} ${pct(bet.priceBps)}%, ${c.no} ${100 - pct(bet.priceBps)}%.${bet.kind === "bet" ? ` Pot ${usd(bet.yesTotal + bet.noTotal)} mUSDC on Solana devnet.` : ""}`,
+    title: headline(bet),
+    description: `YES, ${c.yes}: ${pct(bet.priceBps)}%. NO, ${c.no}: ${100 - pct(bet.priceBps)}%.${bet.kind === "bet" ? ` Pot ${usd(bet.yesTotal + bet.noTotal)} mUSDC on Solana devnet.` : ""}`,
     label: open ? "Take a side" : "Settled",
     disabled: !open,
     ...(open ? {} : { error: { message: "This bet no longer takes positions. Open it on Takers to claim." } }),
     links: {
       actions: open ? [
-        { type: "transaction", label: `${verb} ${c.yes} 10`, href: `${base}?side=yes&amount=10` },
-        { type: "transaction", label: `${verb} ${c.no} 10`, href: `${base}?side=no&amount=10` },
+        { type: "transaction", label: `${verb} ${sideLabel(bet, "yes")}, 10 mUSDC`, href: `${base}?side=yes&amount=10` },
+        { type: "transaction", label: `${verb} ${sideLabel(bet, "no")}, 10 mUSDC`, href: `${base}?side=no&amount=10` },
         {
           type: "transaction", label: verb, href: `${base}?side={side}&amount={amount}`,
           parameters: [
-            { type: "radio", name: "side", label: "Side", required: true, options: [{ label: c.yes, value: "yes" }, { label: c.no, value: "no" }] },
+            { type: "radio", name: "side", label: "Side", required: true, options: [{ label: sideLabel(bet, "yes"), value: "yes" }, { label: sideLabel(bet, "no"), value: "no" }] },
             { type: "number", name: "amount", label: "mUSDC", required: true, min: 1 },
           ],
         },
@@ -79,7 +79,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ address
     const c = corners(bet);
     if (bet.phase === "opening" && bet.kind === "bet") {
       ixs.push(await client.ix.betCommit({ signer, betVault: new PublicKey(address), side, amount: raw }));
-      message = `You backed ${side === "yes" ? c.yes : c.no} with ${amount} mUSDC.`;
+      message = `You backed ${side.toUpperCase()}, ${c[side]}, with ${amount} mUSDC.`;
     } else if (bet.phase === "live" && bet.market) {
       const mk = new PublicKey(bet.market);
       const m = await client.fetchMarket(mk);
@@ -91,7 +91,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ address
       const minOutput = simOut != null ? Math.floor(simOut * 0.95) : Math.floor(est.output * 0.9);
       ixs.push(ata(core.USDC, signer), ata(client.yesMint(mk), signer), ata(client.noMint(mk), signer), ata(core.USDC, m.authority), ata(core.USDC, PROTOCOL_DAO));
       ixs.push(await client.ix.swap({ signer, market: mk, direction: side === "yes" ? "usdcToYes" : "usdcToNo", amountIn: raw, minOutput, creatorAuthority: m.authority }));
-      message = `Bought ${usd(est.output / 1e6)} ${side.toUpperCase()} shares on ${side === "yes" ? c.yes : c.no}.`;
+      message = `Bought ${usd(est.output / 1e6)} ${side.toUpperCase()} shares.`;
     } else {
       return out({ message: "This bet no longer takes positions." }, 400);
     }

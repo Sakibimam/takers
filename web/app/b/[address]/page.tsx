@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import BetLive from "@/components/BetLive";
 import Refresher from "@/components/Refresher";
 import { getBet, trail } from "@/lib/server";
-import { corners, pct } from "@/lib/format";
+import { corners, headline, pct } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 const valid = (a: string) => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a);
@@ -15,8 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ address: 
   const bet = await getBet(address).catch(() => null);
   if (!bet) return { title: "Bet not found" };
   const c = corners(bet);
-  const title = `${c.yes} vs ${c.no}: ${bet.name}`;
-  const description = `${c.yes} ${pct(bet.priceBps)}%, ${c.no} ${100 - pct(bet.priceBps)}%. Take a side on Takers.`;
+  const title = headline(bet);
+  const description = `YES, ${c.yes}: ${pct(bet.priceBps)}%. NO, ${c.no}: ${100 - pct(bet.priceBps)}%. Take a side on Takers.`;
   return {
     title, description,
     openGraph: { title, description, images: [`/og/${address}`] },

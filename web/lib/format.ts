@@ -53,9 +53,66 @@ export function pot(b: Bet) {
   return b.kind === "bet" ? b.yesTotal + b.noTotal : 0;
 }
 
-/** YES and NO corner names. A long market without memo handles still has two sides. */
-export function corners(b: Bet) {
-  return { yes: handle(b.yes, "Yes"), no: handle(b.no, b.no === "open" ? "Anyone" : "No") };
+/** The X account that opens bets from a "bet?" reply. */
+export const BOT_HANDLE = "@" + (process.env.NEXT_PUBLIC_BOT_HANDLE || "Sakibimam").replace(/^@/, "");
+
+export type Side = "yes" | "no";
+/** What a face shows when no person holds the side: a price level crossed up or down, or a short tag (team, YES, NO). */
+export type Mark = { kind: "level"; dir: "up" | "down" } | { kind: "tag"; text: string };
+export interface Outcome { title: string; tag: string; mark: Mark }
+
+const num = (n: unknown) => (typeof n === "number" && isFinite(n) ? n.toLocaleString("en-US", { maximumSignificantDigits: 6 }) : String(n ?? ""));
+const pairName = (f: string) => f.match(/^([A-Z]{2,5}?)(BTC|ETH|SOL|USD)$/)?.slice(1).join("/") ?? f;
+
+/** The two outcomes of a bet in plain words, from the parsed claim the vault was created with. */
+export function outcomes(b: Bet): Record<Side, Outcome> {
+  const p = b.params || {};
+  if (b.src === "pyth" && (p.cmp === "above" || p.cmp === "below")) {
+    const k = b.name.match(/\b(?:above|below)\s+\$?([\d,]+(?:\.\d+)?)/i)?.[1] ?? num(p.strike);
+    const tag = pairName(String(p.feed ?? ""));
+    const up = p.cmp === "above";
+    return {
+      yes: { title: `finishes ${p.cmp} ${k}`, tag, mark: { kind: "level", dir: up ? "up" : "down" } },
+      no: { title: `finishes at or ${up ? "below" : "above"} ${k}`, tag, mark: { kind: "level", dir: up ? "down" : "up" } },
+    };
+  }
+  if (b.src === "espn" && typeof p.yes === "string" && typeof p.no === "string") {
+    const t = b.name.match(/^(.+?) beat (.+?)\?/);
+    const [a, z] = t ? [t[1], t[2]] : [p.yes, p.no];
+    return {
+      yes: { title: `${a} win`, tag: "NFL", mark: { kind: "tag", text: p.yes } },
+      no: { title: `${z} win`, tag: "NFL", mark: { kind: "tag", text: p.no } },
+    };
+  }
+  if (b.src === "rpc" && typeof p.gte === "number") {
+    return {
+      yes: { title: `reaches ${num(p.gte)}`, tag: "on chain", mark: { kind: "level", dir: "up" } },
+      no: { title: `stays under ${num(p.gte)}`, tag: "on chain", mark: { kind: "level", dir: "down" } },
+    };
+  }
+  return {
+    yes: { title: "it happens", tag: "as claimed", mark: { kind: "tag", text: "YES" } },
+    no: { title: "it does not", tag: "against the claim", mark: { kind: "tag", text: "NO" } },
+  };
+}
+
+/** The handle holding a side, or null for an open seat or an onlooker market. */
+export const party = (h: string | null | undefined) => (isOpen(h) ? null : handle(h, ""));
+
+/** One name per side: the person who took it, otherwise the outcome it wins on. Never a bare "Yes" or "Anyone". */
+export function corners(b: Bet): Record<Side, string> {
+  const o = outcomes(b);
+  return { yes: party(b.yes) ?? o.yes.title, no: party(b.no) ?? o.no.title };
+}
+
+/** "YES: finishes above 0.031395" or "YES: @Sakibimam". */
+export const sideLabel = (b: Bet, s: Side) => `${s.toUpperCase()}: ${corners(b)[s]}`;
+
+/** Short title for links and cards: two named people face each other, otherwise the claim itself. */
+export function headline(b: Bet) {
+  const y = Math.min(99, Math.max(1, pct(b.priceBps)));
+  const a = party(b.yes), z = party(b.no);
+  return a && z ? `${a} vs ${z}: ${b.name}` : `${b.name} ${y}% YES`;
 }
 
 export function tab(b: Bet): "live" | "opening" | "settled" {
@@ -64,9 +121,8 @@ export function tab(b: Bet): "live" | "opening" | "settled" {
   return "settled";
 }
 
-export function winnerName(b: Bet) {
-  const c = corners(b);
-  if (b.winningSide === 1) return c.yes;
-  if (b.winningSide === 2) return c.no;
-  return null;
+/** The winning side: who took it, if anyone, and the outcome it won on. */
+export function winner(b: Bet) {
+  const s: Side | null = b.winningSide === 1 ? "yes" : b.winningSide === 2 ? "no" : null;
+  return s ? { side: s, S: s.toUpperCase(), who: party(b[s]), title: outcomes(b)[s].title } : null;
 }

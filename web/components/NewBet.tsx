@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Post from "./Post";
 import FaceOff from "./FaceOff";
-import { SRC_LABEL, dateUtc } from "@/lib/format";
+import { BOT_HANDLE, SRC_LABEL, dateUtc } from "@/lib/format";
 import type { Bet, Parent } from "@/lib/types";
 
 interface Spec {
@@ -19,6 +19,11 @@ export default function NewBet({ tw }: { tw?: string }) {
   const [spec, setSpec] = useState<Spec | null>(null);
   const [busy, setBusy] = useState<"" | "preview" | "create">("");
   const [err, setErr] = useState<string | null>(null);
+  // Only a host holding the keeper key signs creates; elsewhere the bet opens from a "bet?" reply on X.
+  const [canCreate, setCanCreate] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/fund").then((r) => r.json()).then((j) => setCanCreate(Boolean(j.create ?? j.keeper))).catch(() => setCanCreate(false));
+  }, []);
 
   const preview = async (text = input) => {
     setBusy("preview"); setErr(null);
@@ -52,7 +57,7 @@ export default function NewBet({ tw }: { tw?: string }) {
   } : null;
 
   return (
-    <div className="bet-grid" style={{ marginTop: 0 }}>
+    <div className="bet-grid compose" style={{ marginTop: 0 }}>
       <div style={{ minWidth: 0 }}>
         <form className="composer" onSubmit={(e) => { e.preventDefault(); preview(); }}>
           <label className="kicker" htmlFor="claim">X link or the claim itself</label>
@@ -86,7 +91,7 @@ export default function NewBet({ tw }: { tw?: string }) {
             </label>
             <div className="two">
               <label><span className="kicker">Yes side</span><input type="text" value={spec.yes ?? ""} onChange={(e) => setSpec({ ...spec, yes: e.target.value || null })} placeholder="@handle" /></label>
-              <label><span className="kicker">No side</span><input type="text" value={spec.no ?? ""} onChange={(e) => setSpec({ ...spec, no: e.target.value || null })} placeholder="@handle or open" /></label>
+              <label><span className="kicker">No side</span><input type="text" value={spec.no ?? ""} onChange={(e) => setSpec({ ...spec, no: e.target.value || null })} placeholder="@handle, or open for anyone" /></label>
             </div>
             <label><span className="kicker">Deadline, UTC</span>
               <input type="datetime-local" value={toLocal(spec.endTs)} onChange={(e) => { const t = Date.parse(e.target.value + ":00Z"); if (t) setSpec({ ...spec, endTs: Math.floor(t / 1000) }); }} />
@@ -102,8 +107,20 @@ export default function NewBet({ tw }: { tw?: string }) {
             {spec.calcBps ? <div><dt>Model odds from the source</dt><dd>{Math.round(spec.calcBps / 100)}%</dd></div> : null}
             <div><dt>Seed pot from Takers</dt><dd>20 mUSDC</dd></div>
           </dl>
-          <button className="btn signal block" disabled={busy !== "" || qb < 1 || qb > 64} onClick={create}>{busy === "create" ? "Opening the bet on Solana" : "Open this bet"}</button>
-          <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>Takers signs the create transaction, writes the terms into its memo and seeds the pot at these odds. Both sides can stake as soon as it lands.</p>
+          {canCreate === false ? (
+            <>
+              <a className="btn signal block" target="_blank" rel="noreferrer"
+                href={spec.tw ? `https://x.com/intent/tweet?in_reply_to=${spec.tw}&text=${encodeURIComponent(`bet? ${BOT_HANDLE}`)}` : `https://x.com/intent/tweet?text=${encodeURIComponent(`${spec.question} bet? ${BOT_HANDLE}`)}`}>
+                Reply bet? on X
+              </a>
+              <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>Bets open from X: reply <b>bet?</b> under the claim and tag <b>{BOT_HANDLE}</b>. The Takers keeper reads the reply, writes these terms into the create transaction and opens the bet on Solana.</p>
+            </>
+          ) : (
+            <>
+              <button className="btn signal block" disabled={busy !== "" || qb < 1 || qb > 64 || canCreate === null} onClick={create}>{busy === "create" ? "Opening the bet on Solana" : "Open this bet"}</button>
+              <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>Takers signs the create transaction, writes the terms into its memo and seeds the pot at these odds. Both sides can stake as soon as it lands.</p>
+            </>
+          )}
         </div>
       ) : (
         <aside className="panel quiet">
@@ -112,6 +129,7 @@ export default function NewBet({ tw }: { tw?: string }) {
             <li><span>Price claims on BTC, ETH or SOL settle from the Coinbase price at the deadline, checked against the Pyth feed on Solana.</span></li>
             <li><span>NFL games in the next week settle from the ESPN final score.</span></li>
             <li><span>Anything else settles by concession from the losing side or a named arbiter.</span></li>
+            <li><span>On X, reply <b>bet?</b> under the claim and tag <b>{BOT_HANDLE}</b>; the keeper opens the bet from that reply.</span></li>
           </ol>
         </aside>
       )}

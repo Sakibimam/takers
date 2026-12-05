@@ -1,8 +1,8 @@
-import { hasSponsorKey, lib } from "@/lib/server";
+import { hasKeeperKey, hasSponsorKey, lib } from "@/lib/server";
 import { errMsg, ipOf, json, limited } from "@/lib/ratelimit";
 export const dynamic = "force-dynamic";
 /** Whether this server can fund wallets itself, so the browser skips straight to the public faucet when it cannot. */
-export async function GET() { return json({ keeper: hasSponsorKey() }); }
+export async function GET() { return json({ keeper: hasSponsorKey(), create: hasKeeperKey() }); }
 export async function POST(req: Request) {
   const { wallet } = await req.json().catch(() => ({}));
   if (!hasSponsorKey()) return json({ error: "Funding from the Takers keeper runs on the keeper host. This wallet takes mUSDC from the public pm-AMM faucet instead.", code: "no-keeper" }, 503);

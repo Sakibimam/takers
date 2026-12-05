@@ -6,7 +6,7 @@ import { mapAnchorError, type MarketAccount } from "@pm-amm/sdk";
 import { swapWithGuard } from "@/lib/simulate";
 import { estimateSwapOutput, i80f48ToNumber, priceFromReserves } from "@pm-amm/sdk/math";
 import { useTakersWallet, sigB58 } from "./WalletProvider";
-import { corners, txUrl, usd } from "@/lib/format";
+import { corners, sideLabel, txUrl, usd } from "@/lib/format";
 import NeedsSol from "./NeedsSol";
 import type { Bet } from "@/lib/types";
 
@@ -41,7 +41,8 @@ function marketState(m: MarketAccount, endTs: number) {
 export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (b: Bet) => void; onPrice?: (bps: number, at: number) => void }) {
   const w = useTakersWallet();
   const c = corners(bet);
-  const name = (s: Side) => (s === "yes" ? c.yes : c.no);
+  const name = (s: Side) => sideLabel(bet, s);
+  const up = (s: Side) => s.toUpperCase();
   const [side, setSide] = useState<Side>("yes");
   const [mode, setMode] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("10");
@@ -128,7 +129,8 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
     <div className="seg" role="group" aria-label="Side">
       {(["yes", "no"] as Side[]).map((s) => (
         <button key={s} data-side={s} aria-pressed={side === s} onClick={() => setSide(s)}>
-          {s === "yes" ? "Yes" : "No"} · {name(s)}
+          <span className="seg-side">{up(s)}</span>
+          <span className="seg-what">{c[s]}</span>
         </button>
       ))}
     </div>
@@ -154,10 +156,10 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
   ) : null;
   const Position = pos && (stake > 0 || pos.yes > 0 || pos.no > 0) ? (
     <dl className="ledger">
-      {pos.stakeYes > 0 ? <div><dt>Your stake on {c.yes}</dt><dd>{usd(pos.stakeYes)} mUSDC</dd></div> : null}
-      {pos.stakeNo > 0 ? <div><dt>Your stake on {c.no}</dt><dd>{usd(pos.stakeNo)} mUSDC</dd></div> : null}
-      {pos.yes > 0 ? <div><dt>Yes shares ({c.yes})</dt><dd>{usd(pos.yes)}{st ? <> · {usd(pos.yes * st.price)} now</> : null}</dd></div> : null}
-      {pos.no > 0 ? <div><dt>No shares ({c.no})</dt><dd>{usd(pos.no)}{st ? <> · {usd(pos.no * (1 - st.price))} now</> : null}</dd></div> : null}
+      {pos.stakeYes > 0 ? <div><dt>Your stake on YES</dt><dd>{usd(pos.stakeYes)} mUSDC</dd></div> : null}
+      {pos.stakeNo > 0 ? <div><dt>Your stake on NO</dt><dd>{usd(pos.stakeNo)} mUSDC</dd></div> : null}
+      {pos.yes > 0 ? <div><dt>YES shares</dt><dd>{usd(pos.yes)}{st ? <> · {usd(pos.yes * st.price)} now</> : null}</dd></div> : null}
+      {pos.no > 0 ? <div><dt>NO shares</dt><dd>{usd(pos.no)}{st ? <> · {usd(pos.no * (1 - st.price))} now</> : null}</dd></div> : null}
     </dl>
   ) : null;
   const walletLine = (
@@ -179,13 +181,13 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
         {Picker}
         {Amount("mUSDC", bal)}
         <dl className="ledger">
-          <div><dt>Odds after your stake</dt><dd>{Math.round(newYes * 100)}% {c.yes} · {Math.round((1 - newYes) * 100)}% {c.no}</dd></div>
-          <div><dt>If {name(side)} wins at these stakes</dt><dd className="big win">{usd(payout)} mUSDC</dd></div>
+          <div><dt>Odds after your stake</dt><dd>{Math.round(newYes * 100)}% YES · {Math.round((1 - newYes) * 100)}% NO</dd></div>
+          <div><dt>If {up(side)} wins at these stakes</dt><dd className="big win">{usd(payout)} mUSDC</dd></div>
           <div><dt>Stakes close</dt><dd>{bet.commitEndTs ? new Date(bet.commitEndTs * 1000).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : ""}</dd></div>
         </dl>
         <button className={"btn block " + (side === "yes" ? "signal" : "")} disabled={!ready || amt < 1 || amt > bal}
-          onClick={() => run("Committing your stake", () => w.client!.send.betCommit(vault, side, amt), `You backed ${name(side)} with ${usd(amt)} mUSDC.`)}>
-          Back {name(side)} with {usd(amt, 0)}
+          onClick={() => run("Committing your stake", () => w.client!.send.betCommit(vault, side, amt), `You backed ${up(side)}, ${c[side]}, with ${usd(amt)} mUSDC.`)}>
+          Back {name(side)}
         </button>
         {amt > 0 && amt < 1 ? <p className="err">The minimum stake is 1 mUSDC.</p> : null}
         <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>Winners split the whole pot pro rata to stake. Half the pot opens as a market when stakes close, and the creator half of every trading fee flows back into the pot.</p>
@@ -224,7 +226,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
               <>
                 <div><dt>You receive</dt><dd className="big">{usd(quote.shares)} shares</dd></div>
                 <div><dt>Average price</dt><dd>{usd(quote.avg * 100, 1)}¢</dd></div>
-                <div><dt>If {name(side)} is right</dt><dd className="win">{usd(quote.shares)} mUSDC</dd></div>
+                <div><dt>If {up(side)} is right</dt><dd className="win">{usd(quote.shares)} mUSDC</dd></div>
               </>
             ) : (
               <>
@@ -232,7 +234,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
                 <div><dt>Average price</dt><dd>{usd(quote.avg * 100, 1)}¢</dd></div>
               </>
             )}
-            <div><dt>{c.yes} odds after</dt><dd>{usd(quote.after * 100, 1)}%</dd></div>
+            <div><dt>YES odds after</dt><dd>{usd(quote.after * 100, 1)}%</dd></div>
             <div><dt>Fee 2%, half to the pot</dt><dd>{usd(quote.fee, 3)} mUSDC</dd></div>
             <div><dt>Slippage guard</dt><dd>1%</dd></div>
           </dl>
@@ -246,9 +248,9 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
             const raw = mode === "buy" ? Math.floor(amt * 1e6) : Number(BigInt(Math.floor(amt * 1e6)) > (side === "yes" ? pos!.yesRaw : pos!.noRaw) ? (side === "yes" ? pos!.yesRaw : pos!.noRaw) : BigInt(Math.floor(amt * 1e6)));
             const dir = mode === "buy" ? (side === "yes" ? "usdcToYes" : "usdcToNo") : side === "yes" ? "yesToUsdc" : "noToUsdc";
             run(mode === "buy" ? "Buying" : "Selling", () => swapWithGuard(w.client!, w.client!.connection, marketPk!, dir as "usdcToYes" | "usdcToNo" | "yesToUsdc" | "noToUsdc", raw, quote!.minOut),
-              mode === "buy" ? `Bought ${usd(quote!.shares)} ${side.toUpperCase()} shares on ${name(side)}.` : `Sold for ${usd(quote!.out)} mUSDC.`);
+              mode === "buy" ? `Bought ${usd(quote!.shares)} ${up(side)} shares.` : `Sold for ${usd(quote!.out)} mUSDC.`);
           }}>
-          {mode === "buy" ? `Buy ${name(side)} for ${usd(amt, 0)}` : `Sell ${usd(amt)} shares`}
+          {mode === "buy" ? `Buy ${name(side)}` : `Sell ${usd(amt)} ${up(side)} shares`}
         </button>
         {Status}
         {Position}
@@ -272,7 +274,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
       const sig = await w.signMessage(new TextEncoder().encode(message));
       const r = await fetch("/api/concede", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ vault: bet.address, side: s, wallet: w.publicKey.toBase58(), signatureB58: sigB58(sig), message }) }).then((x) => x.json());
       if (!r.ok) throw new Error(r.error || "concession rejected");
-      await after(r.resolveSig || r.settleSig || "", `Conceded. ${name(s === "yes" ? "no" : "yes")} wins and the pot is settled.`);
+      await after(r.resolveSig || r.settleSig || "", `Conceded. ${up(s === "yes" ? "no" : "yes")} wins and the pot is settled.`);
     } catch (e) {
       setMsg({ kind: "err", text: errText(e) });
     } finally {
@@ -287,8 +289,8 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
       {bet.phase === "ended" && bet.src === "judge" ? (
         <>
           <p style={{ marginTop: 0 }}>This one settles by concession. A wallet holding at least half of a side&rsquo;s stake can concede, and the other side takes the pot at once. Without a concession the named arbiter rules.</p>
-          {pos && pos.stakeYes > 0 ? <button className="btn ghost block" disabled={busy} onClick={() => concede("yes")}>Concede: {c.no} wins</button> : null}
-          {pos && pos.stakeNo > 0 ? <button className="btn ghost block" style={{ marginTop: 8 }} disabled={busy} onClick={() => concede("no")}>Concede: {c.yes} wins</button> : null}
+          {pos && pos.stakeYes > 0 ? <button className="btn ghost block" disabled={busy} onClick={() => concede("yes")}>Concede to {name("no")}</button> : null}
+          {pos && pos.stakeNo > 0 ? <button className="btn ghost block" style={{ marginTop: 8 }} disabled={busy} onClick={() => concede("no")}>Concede to {name("yes")}</button> : null}
           {pos && stake === 0 ? <p style={{ fontSize: 13, color: "var(--ink-2)" }}>Only the two staked sides can concede.</p> : null}
         </>
       ) : null}

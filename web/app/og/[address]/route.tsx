@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getBet } from "@/lib/server";
-import { corners, pct, pot, usd, PHASE_LABEL } from "@/lib/format";
+import { corners, party, pct, pot, usd, PHASE_LABEL } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +24,7 @@ const C = { paper: "#f2eee5", ink: "#17150f", ink2: "#5c5648", signal: "#ff4a17"
 export async function GET(_req: Request, { params }: { params: Promise<{ address: string }> }) {
   const { address } = await params;
   const bet = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address) ? await getBet(address).catch(() => null) : null;
-  const [display, quote] = await Promise.all([gfont("Archivo", "wdth,wght@62,900"), gfont("Newsreader", "wght@500")]);
+  const [display, quote] = await Promise.all([gfont("Archivo", "wdth,wght@62.5,900"), gfont("Newsreader", "wght@500")]);
   const fonts = [
     ...(display ? [{ name: "Display", data: display, weight: 900 as const }] : []),
     ...(quote ? [{ name: "Quote", data: quote, weight: 500 as const }] : []),
@@ -47,14 +47,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ address
           {bet.parent ? `\u201C${said}\u201D` : said}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", flexDirection: "column", maxWidth: "46%" }}>
             <div style={{ fontFamily: "Display", fontSize: 110, lineHeight: 0.9, color: C.signal, display: "flex" }}>{y}%</div>
-            <div style={{ fontSize: 30, fontWeight: 700, display: "flex" }}>{c.yes}</div>
+            <div style={{ fontSize: 30, fontWeight: 700, display: "flex" }}>YES · {c.yes}</div>
           </div>
-          <div style={{ fontFamily: "Display", fontSize: 32, color: C.ink2, display: "flex", paddingBottom: 40 }}>VS</div>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+          <div style={{ fontFamily: "Display", fontSize: 32, color: C.ink2, display: "flex", paddingBottom: 40 }}>{party(bet.yes) || party(bet.no) ? "VS" : "OR"}</div>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", maxWidth: "46%" }}>
             <div style={{ fontFamily: "Display", fontSize: 110, lineHeight: 0.9, display: "flex" }}>{100 - y}%</div>
-            <div style={{ fontSize: 30, fontWeight: 700, display: "flex" }}>{c.no}</div>
+            <div style={{ fontSize: 30, fontWeight: 700, display: "flex", textAlign: "right" }}>NO · {c.no}</div>
           </div>
         </div>
         <div style={{ display: "flex", height: 30, marginTop: 20, background: C.ink, borderRadius: 3 }}>

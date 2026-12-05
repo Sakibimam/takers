@@ -14,7 +14,7 @@ export default function Avatar({ handle, src, size = 40, side }: { handle: strin
   return (
     <span className="av" data-side={side} style={{ width: size, height: size, fontSize: Math.round(size * 0.36) }} aria-hidden="true">
       {initials}
-      {url && ok ? <img ref={img} src={url} alt="" width={size} height={size} loading="lazy" onError={() => setOk(false)} /> : null}
+      {url && ok ? <img ref={img} src={url} alt="" width={size} height={size} loading={size >= 64 ? "eager" : "lazy"} onError={() => setOk(false)} /> : null}
     </span>
   );
 }

@@ -135,6 +135,13 @@ img { display: block; }
 .av img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 .av[data-side="yes"] { box-shadow: 0 0 0 2px var(--signal); }
 .av[data-side="no"] { box-shadow: 0 0 0 2px var(--ink); }
+/* An outcome nobody holds: a square plate, never a circle, so it never reads as a missing person. */
+.emblem {
+  flex: none; display: grid; place-items: center; border-radius: var(--r-control); background: var(--paper);
+  font-stretch: 62%; font-weight: 900; letter-spacing: 0.02em; line-height: 1; padding: 3px;
+}
+.emblem[data-side="yes"] { color: var(--signal); box-shadow: inset 0 0 0 2px var(--signal); }
+.emblem[data-side="no"] { color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
 
 /* ---------- face-off: two corners over one number ---------- */
 .faceoff { margin-top: var(--s4); }
@@ -143,6 +150,7 @@ img { display: block; }
 .corner.no { flex-direction: row-reverse; text-align: right; }
 .corner .name { min-width: 0; }
 .corner .handle { font-weight: 700; font-size: 15px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.corner .handle.outcome { white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; margin-top: 2px; }
 .corner .says { font-size: 12px; color: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; font-stretch: 75%; font-weight: 600; }
 .odds { font-stretch: 62%; font-weight: 900; font-size: 44px; line-height: 0.9; letter-spacing: -0.01em; }
 .odds small { font-size: 0.5em; font-weight: 700; margin-left: 1px; }
@@ -221,6 +229,9 @@ img { display: block; }
 .seg button[aria-pressed="true"][data-side="yes"] { background: var(--signal); }
 .seg button[aria-pressed="true"][data-side="no"] { background: var(--ink); color: var(--paper); }
 .seg button[aria-pressed="true"]:not([data-side]) { background: var(--ink); color: var(--paper); }
+.seg button[data-side] { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; white-space: normal; padding: var(--s3); }
+.seg .seg-side { font-stretch: 62%; font-weight: 900; font-size: 20px; line-height: 1; letter-spacing: 0.02em; }
+.seg .seg-what { font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 .seg.thin button { padding: var(--s2); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; font-stretch: 75%; }
 .field { margin-top: var(--s4); }
 .field label { display: flex; justify-content: space-between; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; font-stretch: 75%; color: var(--ink-2); margin-bottom: 6px; }
@@ -315,6 +326,7 @@ img { display: block; }
   .board-grid, .bet-grid { grid-template-columns: minmax(0, 1fr); }
   .rail { position: static; }
   .bet-grid > .panel { order: -1; }
+  .bet-grid.compose > .panel { order: 0; }
   .board-head { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
@@ -334,7 +346,10 @@ img { display: block; }
   .faceoff.big .odds { font-size: 56px; }
   .faceoff.big .corner .handle { font-size: 15px; }
   .corner { gap: var(--s2); }
-  .corner .says { display: none; }
+  .corner .says { font-size: 11px; }
+  .faceoff.big .corner { flex-direction: column; align-items: flex-start; }
+  .faceoff.big .corner.no { align-items: flex-end; }
+  .faceoff.big .emblem, .faceoff.big .av { width: 44px !important; height: 44px !important; }
   .facts { grid-template-columns: 1fr 1fr; }
   .facts > div:nth-child(3) { border-left: 0; padding-left: 0; }
   .facts > div:nth-child(n + 3) { border-top: 1px solid var(--rule); }
