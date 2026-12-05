@@ -4,7 +4,10 @@ require('../lib/env.cjs');
 const { execFile } = require('child_process');
 const K = require('../lib/keeper.cjs'); const core = require('../lib/core.cjs'); const src = require('../lib/sources.cjs'); const board = require('../lib/board.cjs');
 const APP = process.env.APP_URL || 'http://localhost:3000';
-const BOT = (process.env.BOT_HANDLE || 'takersbet').replace(/^@/, '');
+// The bot is an owner account that exists in the social CLI; a dedicated @takersbet handle is an owner step.
+const BOT = (process.env.BOT_HANDLE || 'Sakibimam').replace(/^@/, '');
+// Only mentions from these accounts open bets: threads between the owner's own accounts.
+const INGEST_ALLOW = (process.env.INGEST_ALLOW || 'sakibimam,aarav1656').toLowerCase().split(',').filter(Boolean);
 const LIVE = process.env.LIVE_REPLIES === '1';
 const DAILY_CAP = 30;
 const nowS = () => Math.floor(Date.now() / 1000);
@@ -27,7 +30,8 @@ async function ingest() {
   let made = 0;
   for (const m of items) {
     const text = m.text || '';
-    if (st.replied[m.id] || !new RegExp('@' + BOT, 'i').test(text) || !/\bbet\?/i.test(text)) continue;
+    const who = ((m.author && m.author.screenName) || '').toLowerCase();
+    if (st.replied[m.id] || !new RegExp('@' + BOT, 'i').test(text) || !/\bbet\?/i.test(text) || !INGEST_ALLOW.includes(who)) continue;
     try {
       const mt = await src.tweet(m.id); if (!mt.replyToId) { st.replied[m.id] = 'no-parent'; continue; }
       const pt = await src.tweet(mt.replyToId);
@@ -55,7 +59,7 @@ async function catalogue(only) {
     const ev = game(a, b); if (!ev) throw new Error('no scheduled game ' + a + ' v ' + b);
     const yt = ev.teams.find((t) => t.name.includes(a)), nt = ev.teams.find((t) => !t.name.includes(a)); const ml = ev.ml;
     const p = src.devig(yt.home ? ml.home : ml.away, yt.home ? ml.away : ml.home);
-    return { tw: tw || '0', by: '0', yes: '@takersbet', no: 'open', src: 'espn', params: { event: ev.id, yes: yt.abbr, no: nt.abbr }, question: yt.name.split(' ').pop() + ' beat ' + nt.name.split(' ').pop() + '? NFL ' + ev.date.slice(0, 10), seedBps: src.clampBps(p), endTs: Math.floor(new Date(ev.date).getTime() / 1000) + 3 * 3600 + 600, stakeUsdc: 20 };
+    return { tw: tw || '0', by: '0', yes: 'open', no: 'open', src: 'espn', params: { event: ev.id, yes: yt.abbr, no: nt.abbr }, question: yt.name.split(' ').pop() + ' beat ' + nt.name.split(' ').pop() + '? NFL ' + ev.date.slice(0, 10), seedBps: src.clampBps(p), endTs: Math.floor(new Date(ev.date).getTime() / 1000) + 3 * 3600 + 600, stakeUsdc: 20 };
   };
   const pyth = async (tw, yes, no, feed, cmp, strike, endDate, mult) => {
     const endTs = Math.floor(Date.parse(endDate) / 1000); const s = await K.seedPyth(feed, cmp, strike, endTs); const sym = feed === 'ETHBTC' ? 'ETH/BTC' : feed;
@@ -64,19 +68,19 @@ async function catalogue(only) {
   };
   const SPECS = {
     T5: () => nfl('T5', 'Bills', 'Patriots'), T6: () => nfl('T6', 'Eagles', 'Cardinals'), T7: () => nfl('T7', 'Texans', 'Steelers'), T8: () => nfl('T8', 'Cowboys', 'Seahawks'),
-    T4: () => pyth('2128944190923125000', '@takersbet', 'open', 'BTC', 'below', 39500, '2026-12-31T23:59:00Z'),
-    T1: () => pyth('2128935088218153326', '@takersbet', 'open', 'ETHBTC', 'above', null, '2027-06-04T20:00:00Z'),
-    T2: () => pyth('2128924676000747911', '@takersbet', 'open', 'ETHBTC', 'above', null, '2027-03-04T20:00:00Z'),
-    T3: () => pyth('2128906804591833206', '@takersbet', 'open', 'BTC', 'below', 20000, '2027-06-30T23:59:00Z'),
+    T4: () => pyth('2128944190923125000', 'open', 'open', 'BTC', 'below', 39500, '2026-12-31T23:59:00Z'),
+    T1: () => pyth('2128935088218153326', 'open', 'open', 'ETHBTC', 'above', null, '2027-06-04T20:00:00Z'),
+    T2: () => pyth('2128924676000747911', 'open', 'open', 'ETHBTC', 'above', null, '2027-03-04T20:00:00Z'),
+    T3: () => pyth('2128906804591833206', 'open', 'open', 'BTC', 'below', 20000, '2027-06-30T23:59:00Z'),
     T9: async () => {
       // two readings: the getProgramAccounts count in SPEC section 2 (6,936 at 20:23Z on 2026-12-04) and the live one now
       const c = await src.countMarkets(core.connection()); const prior = { count: 6936, ts: Date.parse('2026-12-04T20:23:00Z') / 1000 };
       const endTs = Math.floor(Date.parse('2026-12-08T21:00:00Z') / 1000); const rate = (c.count - prior.count) / (nowS() - prior.ts);
       const projected = c.count + rate * (endTs - nowS()); const ratio = projected / 10000;
       const seedBps = ratio >= 1.5 ? 8500 : ratio >= 1.2 ? 7500 : ratio >= 1 ? 6000 : ratio >= 0.8 ? 4000 : 2000;
-      return { tw: '0', by: '0', yes: '@takersbet', no: 'open', src: 'rpc', params: { gte: 10000, at: c.count, slot: c.slot, perH: Math.round(rate * 3600) }, question: '10,000+ pm-AMM devnet markets by 2026-12-08 21:00 UTC?', seedBps, endTs, stakeUsdc: 20 };
+      return { tw: '0', by: '0', yes: 'open', no: 'open', src: 'rpc', params: { gte: 10000, at: c.count, slot: c.slot, perH: Math.round(rate * 3600) }, question: '10,000+ pm-AMM devnet markets by 2026-12-08 21:00 UTC?', seedBps, endTs, stakeUsdc: 20 };
     },
-    T10: async () => ({ tw: '0', by: '0', yes: '@takersbet', no: 'open', src: 'judge', judge: '@owner', params: {}, question: 'Does @Predict_PM_AMM post a Takers bet by Dec 8 20:00 UTC?', seedBps: 3000, endTs: Math.floor(Date.parse('2026-12-08T20:00:00Z') / 1000), stakeUsdc: 20 }),
+    T10: async () => ({ tw: '0', by: '0', yes: 'open', no: 'open', src: 'judge', judge: '@owner', params: {}, question: 'Does @Predict_PM_AMM post a Takers bet by Dec 8 20:00 UTC?', seedBps: 3000, endTs: Math.floor(Date.parse('2026-12-08T20:00:00Z') / 1000), stakeUsdc: 20 }),
   };
   for (const id of (only && only.length ? only : Object.keys(SPECS))) {
     const spec = await SPECS[id](); const r = await K.createFromSpec(spec); created.push({ id, ...r, question: spec.question, seedBps: spec.seedBps });

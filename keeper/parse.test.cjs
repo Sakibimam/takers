@@ -28,14 +28,14 @@ test('nfl claim is espn', () => {
   assert.strictEqual(x.cls, 'espn'); assert.strictEqual(x.teams[0], 'Buffalo Bills');
 });
 test('mention grammar', () => {
-  const m = parseMention('@takersbet bet? 30 at 60% by 6 minutes', NOW);
+  const m = parseMention('@Sakibimam bet? 30 at 60% by 6 minutes', NOW);
   assert.deepStrictEqual([m.stake, m.yesBps, m.deadline], [30, 6000, NOW + 360]);
-  const r = parseMention('@takersbet bet? 3:1 by eoy judge @someone', NOW);
+  const r = parseMention('@Sakibimam bet? 3:1 by eoy judge @someone', NOW);
   assert.deepStrictEqual([r.yesBps, r.judge], [7500, '@someone']);
   assert.strictEqual(new Date(r.deadline * 1000).toISOString().slice(0, 10), '2026-12-31');
-  const d = parseMention('@takersbet bet?', NOW);
+  const d = parseMention('@Sakibimam bet?', NOW);
   assert.deepStrictEqual([d.stake, d.yesBps, d.deadline, d.defaultedDeadline], [null, null, NOW + 7 * 86400, true]);
-  assert.strictEqual(parseMention('@takersbet bet? 50 sunday', NOW).stake, 50);
+  assert.strictEqual(parseMention('@Sakibimam bet? 50 sunday', NOW).stake, 50);
   assert.strictEqual(parseMention('lol no', NOW), null);
 });
 test('check can fail: wrong expectation is red', () => {

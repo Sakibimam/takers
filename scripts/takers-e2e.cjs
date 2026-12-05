@@ -173,7 +173,7 @@ async function main() {
   const twf = path.join(PROOF, 'team-wallets.json'); const known = fs.existsSync(twf) ? JSON.parse(fs.readFileSync(twf, 'utf8')) : [];
   fs.writeFileSync(twf, JSON.stringify([...new Set([...known, ...[alice, bob, carol, mallory].map((u) => u.kp.publicKey.toBase58())])], null, 1));
   const tw = await src.tweet('2128935088218153326'); assert(tw.author === 'ClemensCrypto', 'syndication returns ClemensCrypto for 2128935088218153326');
-  const pm = parse.parseMention('@takersbet bet? 30 at 60% by 6 minutes', Math.floor(Date.now() / 1000)); assert(pm.yesBps === 6000 && pm.stake === 30, 'parser reads stake 30 at 6000 bps');
+  const pm = parse.parseMention('@Sakibimam bet? 30 at 60% by 6 minutes', Math.floor(Date.now() / 1000)); assert(pm.yesBps === 6000 && pm.stake === 30, 'parser reads stake 30 at 6000 bps');
   const files = fs.readdirSync(PROOF).filter((f) => /^e2e-(live-)?\d+\.json$/.test(f)).sort();
   assert(files.length > 0, 'recorded proof files exist: ' + files.join(', '));
   const hidden = board.hiddenVaults(); assert(hidden.size >= 3, 'test vaults opened under real handles are hidden from the board');
