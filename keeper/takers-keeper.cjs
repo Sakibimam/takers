@@ -64,10 +64,10 @@ async function catalogue(only) {
   };
   const SPECS = {
     T5: () => nfl('T5', 'Bills', 'Patriots'), T6: () => nfl('T6', 'Eagles', 'Cardinals'), T7: () => nfl('T7', 'Texans', 'Steelers'), T8: () => nfl('T8', 'Cowboys', 'Seahawks'),
-    T4: () => pyth('2128944190923125000', '@alifaisaltrades', 'open', 'BTC', 'below', 39500, '2026-12-31T23:59:00Z'),
-    T1: () => pyth('2128935088218153326', '@ClemensCrypto', '@Yield_Strat', 'ETHBTC', 'above', null, '2027-06-04T20:00:00Z'),
-    T2: () => pyth('2128924676000747911', '@ClemensCrypto', '@GhostofMapl', 'ETHBTC', 'above', null, '2027-03-04T20:00:00Z'),
-    T3: () => pyth('2128906804591833206', '@ZG121015', '@TheSurvivalPodc', 'BTC', 'below', 20000, '2027-06-30T23:59:00Z'),
+    T4: () => pyth('2128944190923125000', '@takersbet', 'open', 'BTC', 'below', 39500, '2026-12-31T23:59:00Z'),
+    T1: () => pyth('2128935088218153326', '@takersbet', 'open', 'ETHBTC', 'above', null, '2027-06-04T20:00:00Z'),
+    T2: () => pyth('2128924676000747911', '@takersbet', 'open', 'ETHBTC', 'above', null, '2027-03-04T20:00:00Z'),
+    T3: () => pyth('2128906804591833206', '@takersbet', 'open', 'BTC', 'below', 20000, '2027-06-30T23:59:00Z'),
     T9: async () => {
       // two readings: the getProgramAccounts count in SPEC section 2 (6,936 at 20:23Z on 2026-12-04) and the live one now
       const c = await src.countMarkets(core.connection()); const prior = { count: 6936, ts: Date.parse('2026-12-04T20:23:00Z') / 1000 };
@@ -87,6 +87,10 @@ async function catalogue(only) {
 
 async function main() {
   const [cmd, ...a] = process.argv.slice(2);
+  if (cmd === 'team') { // team add <wallet...>: wallets used for QA or testing never count as outside traction
+    const f = require('path').join(__dirname, '..', 'proof', 'team-wallets.json'); const cur = JSON.parse(require('fs').readFileSync(f, 'utf8'));
+    const next = [...new Set(cur.concat(a.slice(1)))]; require('fs').writeFileSync(f, JSON.stringify(next, null, 1)); return log('team wallets', next.length);
+  }
   if (cmd === 'tick') return K.tick(log);
   if (cmd === 'ingest') return ingest();
   if (cmd === 'catalogue') return catalogue(a);

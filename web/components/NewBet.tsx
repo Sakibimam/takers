@@ -56,7 +56,7 @@ export default function NewBet({ tw }: { tw?: string }) {
       <div style={{ minWidth: 0 }}>
         <form className="composer" onSubmit={(e) => { e.preventDefault(); preview(); }}>
           <label className="kicker" htmlFor="claim">X link or the claim itself</label>
-          <textarea id="claim" value={input} onChange={(e) => setInput(e.target.value)} placeholder="https://x.com/ClemensCrypto/status/2128935088218153326" />
+          <textarea id="claim" value={input} onChange={(e) => setInput(e.target.value)} placeholder="https://x.com/handle/status/1234567890123456789" />
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button className="btn" type="submit" disabled={!input.trim() || busy !== ""}>{busy === "preview" ? "Reading the claim" : "Read the claim"}</button>
           </div>

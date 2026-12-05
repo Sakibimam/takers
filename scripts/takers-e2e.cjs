@@ -98,6 +98,8 @@ async function verifyRecorded(proofFiles) {
       const { v } = await verifyVault(p.pyth.vault, 'pyth vault ' + p.pyth.vault.slice(0, 6)); assert(v.settled, 'pyth vault settled');
       const bet = await board.getBet(p.pyth.vault); const rm = bet.resolution;
       assert(rm && rm.by === 'coinbase-1m-open' && rm.t >= bet.endTs && rm.t < bet.endTs + 360, 'resolution reading is the deadline candle: t=' + (rm && rm.t) + ' endTs=' + (bet && bet.endTs));
+      const re = await keeper.readOutcome(bet);
+      assert(re.status === 'ready' && re.memo.t === rm.t && Math.abs(re.memo.value - rm.value) / rm.value < 1e-9, 'keeper deadline-candle code reproduces the recorded reading now: t=' + (re.memo && re.memo.t) + ' value=' + (re.memo && re.memo.value));
       const ind = await independentSide(bet.params, bet.endTs);
       assert(Math.abs(ind.price - rm.value) / rm.value < 1e-6, 'recorded deadline price ' + rm.value + ' equals the Coinbase candle open re-fetched now ' + ind.price);
       assert(keeper.sideOfPyth(bet.params, rm.value) === ind.side && rm.side === ind.side, 'keeper side logic, Memo side and independent side all say ' + ind.side);
@@ -107,21 +109,16 @@ async function verifyRecorded(proofFiles) {
     }
   }
 }
-/** Guarded swap on a live market: quote vs the program's simulated output, then a real swap. */
-async function liveSwapCheck(marketAddr, who) {
+/** Program-executed simulation of the exact swap on a live market: no state change, no buy on a demo market. */
+async function simSwapCheck(marketAddr, who) {
   const market = new PublicKey(marketAddr); const m = await who.client.fetchMarket(market);
   assert(m && !m.resolved && core.toNum(m.endTs) > Date.now() / 1000 + 120, 'live market ' + marketAddr.slice(0, 6) + ' is open');
-  const raw = 1_000_000; const now = Math.floor(Date.now() / 1000); const f = core.math.i80f48ToNumber;
-  const naiveL = f(m.lZero) * Math.sqrt(Math.max(core.toNum(m.endTs) - now, 1));
-  const naive = core.math.estimateSwapOutput(f(m.reserveYes), f(m.reserveNo), naiveL, raw * 0.98, 'yes').output;
+  const raw = 1_000_000; const f = core.math.i80f48ToNumber;
+  const lAcc = f(m.lZero) * Math.sqrt(Math.max(core.toNum(m.endTs) - core.toNum(m.lastAccrualTs), 1));
+  const quote = core.math.estimateSwapOutput(f(m.reserveYes), f(m.reserveNo), lAcc, raw * 0.98, 'yes').output;
   const simOut = await sim.simulateSwapOutput(who.client, conn, who.kp.publicKey, market, 'usdcToYes', raw);
-  assert(simOut > 0, 'program simulation returns an output: ' + simOut + ' (snapshot formula said ' + naive.toFixed(0) + ', idle ' + (now - core.toNum(m.lastAccrualTs)) + 's)');
-  const p0 = core.priceOf(m); const before = await bal(getAssociatedTokenAddressSync(m.yesMint, who.kp.publicKey));
-  const sig = await sim.swapWithGuard(who.client, conn, market, 'usdcToYes', raw, Math.floor(naive * 0.99));
-  record('guarded swap on ' + marketAddr.slice(0, 6), sig); await core.sleep(1500);
-  const got = (await bal(getAssociatedTokenAddressSync(m.yesMint, who.kp.publicKey))) - before;
-  assert(got * 1e6 >= simOut * 0.9, 'swap landed and paid ' + got.toFixed(4) + ' YES (simulated ' + (simOut / 1e6).toFixed(4) + ')');
-  assert(core.priceOf(await who.client.fetchMarket(market)) > p0, 'YES price rose after the buy');
+  assert(simOut > 0, 'the program, run by simulateTransaction, pays ' + simOut + ' base units for 1 mUSDC of YES');
+  assert(Math.abs(quote / simOut - 1) < 0.05, 'accrual-aware quote ' + quote.toFixed(0) + ' is within 5% of the program output (' + ((quote / simOut - 1) * 100).toFixed(2) + '%)');
 }
 
 async function live(alice, bob, carol, mallory) {
@@ -173,17 +170,20 @@ async function live(alice, bob, carol, mallory) {
 async function main() {
   log('keeper', K.kp.publicKey.toBase58(), 'sol', (await conn.getBalance(K.kp.publicKey)) / 1e9, LIVE ? 'LIVE mode' : 'verify mode');
   const alice = burner('alice'), bob = burner('bob'), carol = burner('carol'), mallory = burner('mallory');
+  const twf = path.join(PROOF, 'team-wallets.json'); const known = fs.existsSync(twf) ? JSON.parse(fs.readFileSync(twf, 'utf8')) : [];
+  fs.writeFileSync(twf, JSON.stringify([...new Set([...known, ...[alice, bob, carol, mallory].map((u) => u.kp.publicKey.toBase58())])], null, 1));
   const tw = await src.tweet('2128935088218153326'); assert(tw.author === 'ClemensCrypto', 'syndication returns ClemensCrypto for 2128935088218153326');
   const pm = parse.parseMention('@takersbet bet? 30 at 60% by 6 minutes', Math.floor(Date.now() / 1000)); assert(pm.yesBps === 6000 && pm.stake === 30, 'parser reads stake 30 at 6000 bps');
   const files = fs.readdirSync(PROOF).filter((f) => /^e2e-(live-)?\d+\.json$/.test(f)).sort();
   assert(files.length > 0, 'recorded proof files exist: ' + files.join(', '));
   const hidden = board.hiddenVaults(); assert(hidden.size >= 3, 'test vaults opened under real handles are hidden from the board');
   const bets = await board.listBets(conn); assert(!bets.some((b) => hidden.has(b.address)), 'board lists none of the hidden vaults (' + bets.length + ' bets listed)');
-  assert(bets.every((b) => !/ClemensCrypto|Yield_Strat/.test(String(b.yes) + String(b.no)) || /^ETH\/BTC/.test(b.name)), 'no test bet carries a real X user as a bettor');
+  assert(bets.every((b) => [b.yes, b.no, b.judge].every((h) => !h || board.PARTY_ALLOW.has(String(h).toLowerCase()))), 'every party on the board is an owner account or an open seat (no third-party X user)');
+  assert((await board.getBet('8p1TuHqwNFiJXefiqiCDwyRnr7A2P9wpwwt6J78gZCPu')) === null, 'a hidden vault answers null on direct lookup');
   await verifyRecorded(files);
-  const liveMarket = bets.find((b) => b.market && b.phase === 'live' && b.endTs > Date.now() / 1000 + 600 && b.kind === 'long');
-  assert(!!liveMarket, 'a live market exists for the swap check');
-  await liveSwapCheck(liveMarket.market, carol);
+  const liveMarket = bets.find((b) => b.market && b.phase === 'live' && b.endTs > Date.now() / 1000 + 600);
+  assert(!!liveMarket, 'a live market exists for the simulation check');
+  await simSwapCheck(liveMarket.market, carol);
   if (LIVE) { for (const [u, sol] of [[alice, 0.01], [bob, 0.01], [carol, 0.01], [mallory, 0.004]]) await topSol(u.kp, sol); await live(alice, bob, carol, mallory); }
   console.log('\nE2E PASS' + (LIVE ? ' (live run)' : ' (chain re-verification)'));
   for (const s of sigs) console.log(' ', s.label.padEnd(40), s.url);

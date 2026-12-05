@@ -35,6 +35,9 @@ export function lib(name: "board" | "keeper" | "core"): any {
   return req(path.join(ROOT, "lib", name + ".cjs"));
 }
 
+/** True when this server can sponsor gas for visitor wallets: a devnet sponsor secret in the env, or the keeper key. */
+export function hasSponsorKey() { return !!process.env.SPONSOR_SECRET_B64 || hasKeeperKey(); }
+
 /** True when this server holds the keeper's signing key (local keeper host); a public deploy reads and relays only. */
 export function hasKeeperKey() {
   lib("core");
