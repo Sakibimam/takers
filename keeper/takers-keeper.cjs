@@ -91,7 +91,7 @@ async function main() {
   if (cmd === 'ingest') return ingest();
   if (cmd === 'catalogue') return catalogue(a);
   if (cmd === 'rule') return log(JSON.stringify(await K.rule(a[0], a[1], a.slice(2).join(' '))));
-  if (cmd === 'proof') return log(JSON.stringify(await board.proof(), null, 1));
+  if (cmd === 'proof') { const p = await board.proof(); require('fs').writeFileSync(require('path').join(__dirname, '..', 'proof', 'snapshot.json'), JSON.stringify(p, null, 1)); return log(JSON.stringify(p, null, 1)); }
   if (cmd === 'run') {
     let lastIngest = 0;
     for (;;) {

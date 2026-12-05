@@ -181,7 +181,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
         <dl className="ledger">
           <div><dt>Odds after your stake</dt><dd>{Math.round(newYes * 100)}% {c.yes} · {Math.round((1 - newYes) * 100)}% {c.no}</dd></div>
           <div><dt>If {name(side)} wins at these stakes</dt><dd className="big win">{usd(payout)} mUSDC</dd></div>
-          <div><dt>Stakes close</dt><dd>{bet.commitEndTs ? new Date(bet.commitEndTs * 1000).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : ""}</dd></div>
+          <div><dt>Stakes close</dt><dd>{bet.commitEndTs ? new Date(bet.commitEndTs * 1000).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : ""}</dd></div>
         </dl>
         <button className={"btn block " + (side === "yes" ? "signal" : "")} disabled={!ready || amt < 1 || amt > bal}
           onClick={() => run("Committing your stake", () => w.client!.send.betCommit(vault, side, amt), `You backed ${name(side)} with ${usd(amt)} mUSDC.`)}>

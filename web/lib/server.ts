@@ -233,13 +233,21 @@ async function proofViaSigs(): Promise<Proof> {
 }
 
 /** Traction counts: a full read at most a minute old when the RPC answers; an older one comes back with its own read time. */
-export const proof = () => cached<Proof>("proof", 60_000, () => {
+const proofLive = () => cached<Proof>("proof", 60_000, () => {
   // lib proof() leans on getProgramAccounts, which public devnet throttles for minutes; after 15 s the
   // signature walk (no getProgramAccounts) starts too, and whichever full read lands first is served.
   const primary = withGpaFallback(() => lib("board").proof() as Promise<Proof>, proofViaSigs);
   const second = new Promise<Proof>((res, rej) => setTimeout(() => proofViaSigs().then(res, rej), 15_000));
   return Promise.any([primary, second]);
 }, 25_000);
+
+/** The last full read, committed with the deploy: shown with its own read time while a cold instance does a fresh one. */
+function proofSnapshot(): Proof | null {
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, "proof", "snapshot.json"), "utf8")) as Proof; } catch { return null; }
+}
+export const proof = async (): Promise<Proof> => {
+  try { return await proofLive(); } catch (e) { const snap = proofSnapshot(); if (snap) return snap; throw e; }
+};
 
 export function invalidate(address?: string) {
   for (const k of ["list", "proof", ...(address ? ["bet:" + address] : [])]) {

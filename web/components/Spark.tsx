@@ -19,7 +19,7 @@ export default function Spark({ pts, w = 140, h = 32, axis = false }: { pts: Tra
               <text x={0} y={yv(g) + 3}>{Math.round(g * 100)}%</text>
             </g>
           ))}
-          <text x={pad} y={h - 2}>{new Date(t0 * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</text>
+          <text x={pad} y={h - 2}>{new Date(t0 * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}</text>
           <text x={w} y={h - 2} textAnchor="end">now</text>
         </g>
       ) : (

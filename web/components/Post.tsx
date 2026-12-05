@@ -15,9 +15,9 @@ export default function Post({ parent, tw, big = false }: { parent: Parent; tw?:
             <span className="t">
               {tw ? (
                 <a className="link" href={`https://x.com/${parent.author}/status/${tw}`} target="_blank" rel="noreferrer">
-                  {when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} on X
+                  {when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })} on X
                 </a>
-              ) : when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+              ) : when.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
             </span>
           ) : null}
         </figcaption>

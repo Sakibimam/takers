@@ -1,0 +1,105 @@
+{
+ "bets": 5,
+ "settled": 2,
+ "committers": 4,
+ "committersOutside": 0,
+ "swapSigners": 3,
+ "swapSignersOutside": 1,
+ "trades": 10,
+ "tradesOutside": 1,
+ "volumeUsdc": 36,
+ "feesUsdc": 0.72,
+ "committedUsdc": 119.999999,
+ "teamWallets": [
+  "4Xhu4P65j93cVQhWw7Cxwaa9GaZ3uN1hu9Nv25BKeNQ8",
+  "3R3Zu9rnN1yRCumxPARU6H67EESnzjrMo3i2P2p1uiyo",
+  "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+  "8WGmD6WkWUKHCYn2in3TDWzAhgaTt4UZn3uinYxUkQhi",
+  "8BCWtpcysehsQJLVS3YMBsFs8k9d7UazDru7XwoAFhUz",
+  "E9Jr9ZPqokJ3CHDyam7Z7v2411wWMUcmpFGNzGncnEQB",
+  "8u5TjntRg12suKMGSYYBx7PLzFRBnvebyu78HRbDQUbe"
+ ],
+ "recent": [
+  {
+   "sig": "o8eb7WnSSZWDBJymAnC49piZWpcmCr1eXup4LePXjugG1uTeZF86vcUsss6gni822cs2h1gHDnuYiVd65NtUE6G",
+   "signer": "E9Jr9ZPqokJ3CHDyam7Z7v2411wWMUcmpFGNzGncnEQB",
+   "time": 1796429307,
+   "usdc": 10,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "frwkyhZwbDpDKiQihSs4NJqrAFnSnakA3FksFbw6xc8gtumwadmRYfpG7Ca8gToCPxC6mMTjmcCccVSbXmnLTxT",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796429274,
+   "usdc": 1,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "35RwLDnyAFFDJMkXyrdEowfxLPpkNRN9uFdS5nXjFpAWm9wHHQKrE8G7uepG3uVY8mFLdZByXkj2DkWN97rMrq2D",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796427393,
+   "usdc": 2,
+   "buy": true,
+   "market": "4XwBvNgRjEQGvAMF3HTqeL3T5G5BypmbTwWzx13wZM9G"
+  },
+  {
+   "sig": "zfvG6G8MQFXSXa2TTk5Lw9y4Pbtx5EjJLPJXic25sr9ybDd7PwtbRMhLP3UJgSsvzaP1Yr4dbdoWhWcjCCkPL89",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796427226,
+   "usdc": 5,
+   "buy": true,
+   "market": "4XwBvNgRjEQGvAMF3HTqeL3T5G5BypmbTwWzx13wZM9G"
+  },
+  {
+   "sig": "5kFNgztaWXr99pATXp1wQUS9GQTAc1oKT7fzyTNEAiAmZuvTqM7BAoEHk1T4tfo93ENme3yzxeryZiF1QAUwHb4M",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796427146,
+   "usdc": 1,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "2nnb828q2hnxodzHmgvbnorBN47NUA1svV8YPSnLyiwyxRuVJ8qX4cqx1P4zYQ3Y4qiAJqSjiAvuXdy8xicuZgpB",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796427062,
+   "usdc": 1,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "2kpJEY8S34YBpmJV7QxPT1p6CLcwCfAcHTSjUaB5MRySpZjahyQYE2NuQqJTGse29B7rVjSwVJiQ3dV67nVsxMHX",
+   "signer": "FFTNgK4MJ23AosYzSmiKtPwZSd8oxZFk6SBsdVHxvpFX",
+   "time": 1796425607,
+   "usdc": 10,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "swGnBetYzJfwo1mr8Q1GYknCHd16NyNySpfAtnLX8txL2gyhKaVepy6F3e9gdmdSStuTgBg368Tc74E4LgFyzSU",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796424940,
+   "usdc": 2,
+   "buy": true,
+   "market": "DsXTMQ3voD7bv2g6SNxL8fT8erMPm23WtDUrYfayn6gU"
+  },
+  {
+   "sig": "65MUGChUzmFty9RXpUEbFLLbrPvkL3KPw2N5uUcmFSigDV7AP4DtW7812MnhwwYyreELyAToTRkqEGG6SkRxyGC5",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796424853,
+   "usdc": 2,
+   "buy": true,
+   "market": "DsXTMQ3voD7bv2g6SNxL8fT8erMPm23WtDUrYfayn6gU"
+  },
+  {
+   "sig": "425qQmkqrP7YYEUtUmKf9NfoWZWX4x1Wx4gm8Nvf2xU3YsLEpd2L86osBDiaBVV45SqGz4iQBJXFA4eFX3G1rs7Q",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796424382,
+   "usdc": 2,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  }
+ ],
+ "at": 1796429793
+}

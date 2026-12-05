@@ -29,7 +29,7 @@ export function ago(ts: number, now = Math.floor(Date.now() / 1000)) {
   if (s < 60) return `${s}s`;
   if (s < 3600) return `${Math.floor(s / 60)}m`;
   if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  return new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  return new Date(ts * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
 export const dateUtc = (ts: number) =>

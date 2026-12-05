@@ -85,7 +85,7 @@ export default function BetLive({ initial, trail }: { initial: Bet; trail: Trail
           <dl className="facts" style={{ marginTop: 0 }}>
             <div><dt>{bet.kind === "bet" ? "Pot" : "Market"}</dt><dd>{bet.kind === "bet" ? <>{usd(p)} <small>mUSDC</small></> : "open"}</dd></div>
             <div><dt>{bet.kind === "bet" ? "Bettors" : "Mode"}</dt><dd>{bet.kind === "bet" ? bet.commitCount : "long"}</dd></div>
-            <div><dt>{ended ? "Ended" : bet.phase === "opening" ? "Stakes close" : "Deadline"}</dt><dd>{ended ? new Date(bet.endTs * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : timeLeft(bet.phase === "opening" && bet.commitEndTs ? bet.commitEndTs : bet.endTs).replace(" left", "")}</dd></div>
+            <div><dt>{ended ? "Ended" : bet.phase === "opening" ? "Stakes close" : "Deadline"}</dt><dd>{ended ? new Date(bet.endTs * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : timeLeft(bet.phase === "opening" && bet.commitEndTs ? bet.commitEndTs : bet.endTs).replace(" left", "")}</dd></div>
             <div><dt>{c4(bet)}</dt><dd>{bet.kind === "bet" ? <>{usd(bet.yesTotal, 0)}<small> / </small>{usd(bet.noTotal, 0)}</> : `${Math.round(bet.priceBps / 100)}%`}</dd></div>
           </dl>
 
