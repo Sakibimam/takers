@@ -1,32 +1,37 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Post from "./Post";
 import FaceOff from "./FaceOff";
 import Chip from "./Chip";
 import Spark from "./Spark";
 import TradePanel from "./TradePanel";
-import { SRC_LABEL, acctUrl, corners, dateUtc, pot, short, timeLeft, txUrl, usd, winnerName } from "@/lib/format";
+import { SRC_LABEL, acctUrl, clock, corners, dateUtc, isoUtc, pot, short, timeLeft, txUrl, usd, winnerName } from "@/lib/format";
 import type { Bet, TrailPoint } from "@/lib/types";
 
 const HIDE = new Set(["v", "res", "sig", "at", "sigB58"]);
-const LABEL: Record<string, string> = { acct: "Price account", cmp: "Condition", strike: "Strike", xchk: "Cross-checked with", xv: "Cross-check reading", src: "Source", how: "Settled by", price: "Reading", publish: "Published", slot: "Slot", side: "Outcome", score: "Final score", value: "Reading", url: "Source URL", feed: "Feed", conceded: "Conceded side", by: "Signed by", arbiter: "Arbiter", note: "Note", count: "Count" };
+const LABEL: Record<string, string> = { xacct: "Pyth price account", t: "Candle start", xslot: "Pyth slot", xpub: "Pyth published", acct: "Price account", cmp: "Condition", strike: "Strike", xchk: "Cross-checked with", xv: "Pyth reading", src: "Source", how: "Settled by", price: "Reading", publish: "Published", slot: "Slot", side: "Outcome", score: "Final score", value: "Reading", url: "Source URL", feed: "Feed", conceded: "Conceded side", by: "Signed by", arbiter: "Arbiter", note: "Note", count: "Count" };
 
 function Reading({ bet }: { bet: Bet }) {
   const r = bet.resolution;
   if (!r) return null;
   const c = corners(bet);
   const rows = Object.entries(r).filter(([k, v]) => !HIDE.has(k) && v !== null && v !== undefined && typeof v !== "object");
+  const coinbase = r.by === "coinbase-1m-open";
   const fmt = (k: string, v: unknown) => {
+    if (coinbase && k === "by") return "Opening price of the first Coinbase 1-minute candle at or after the deadline";
+    if (coinbase && k === "value") return `${String(v)} USD`;
+    if (k === "xchk" && v === "pyth") return "Pyth price feed on Solana";
+    if ((k === "t" || k === "xpub") && typeof v === "number") return isoUtc(v);
     if (k === "side") return v === "yes" ? `yes, ${c.yes}` : v === "no" ? `no, ${c.no}` : String(v);
     if (k === "publish" && typeof v === "number") return dateUtc(v);
     if ((k === "url") && typeof v === "string") return <a className="link" href={v} target="_blank" rel="noreferrer">{v.replace(/^https?:\/\//, "").slice(0, 48)}</a>;
-    if ((k === "by" || k === "arbiter" || k === "acct") && typeof v === "string" && v.length > 30) return short(v, 5);
+    if ((k === "by" || k === "arbiter" || k === "acct" || k === "xacct") && typeof v === "string" && v.length > 30) return short(v, 5);
     if (k === "src") return SRC_LABEL[v as Bet["src"]] ?? String(v);
     return String(v);
   };
   return (
     <dl className="ledger" style={{ margin: 0 }}>
-      {rows.map(([k, v]) => <div key={k}><dt>{LABEL[k] ?? k}</dt><dd>{fmt(k, v)}</dd></div>)}
+      {rows.map(([k, v]) => <div key={k}><dt>{coinbase && k === "by" ? "Reading taken" : LABEL[k] ?? k}</dt><dd>{fmt(k, v)}</dd></div>)}
       <div><dt>Resolve transaction</dt><dd><a className="link" href={txUrl(r.sig)} target="_blank" rel="noreferrer">{short(r.sig, 6)}</a></dd></div>
     </dl>
   );
@@ -35,16 +40,29 @@ function Reading({ bet }: { bet: Bet }) {
 export default function BetLive({ initial, trail }: { initial: Bet; trail: TrailPoint[] | null }) {
   const [bet, setBet] = useState(initial);
   const [pts, setPts] = useState(trail);
+  // ms epoch of the newest price read, whichever side made it: the server record or the browser's own pool read
+  const [priceAt, setPriceAt] = useState<number | null>(initial.readAt ?? null);
+  const priceAtRef = useRef(priceAt);
+  const nowPoint = (bps: number) => setPts((p) => (p && p.length ? [...p.slice(0, -1), { t: Math.floor(Date.now() / 1000), p: bps / 10000 }] : p));
+  const onPrice = useCallback((bps: number, at: number) => {
+    priceAtRef.current = at;
+    setPriceAt(at);
+    setBet((b) => (b.priceBps === bps ? b : { ...b, priceBps: bps }));
+    nowPoint(bps);
+  }, []);
   useEffect(() => {
     const t = setInterval(async () => {
-      const b = await fetch(`/api/bets/${initial.address}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-      if (b) setBet(b);
-    }, 20000);
+      const b: Bet | null = await fetch(`/api/bets/${initial.address}`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (!b) return;
+      const newer = (b.readAt ?? 0) >= (priceAtRef.current ?? 0);
+      if (newer && b.readAt) { priceAtRef.current = b.readAt; setPriceAt(b.readAt); }
+      setBet((prev) => (newer ? b : { ...b, priceBps: prev.priceBps }));
+    }, 10000);
     return () => clearInterval(t);
   }, [initial.address]);
   const onBet = (b: Bet) => {
-    setBet(b);
-    if (pts && b.market) setPts([...pts.slice(0, -1), { t: Math.floor(Date.now() / 1000), p: b.priceBps / 10000 }]);
+    setBet((prev) => ({ ...b, priceBps: b.market ? prev.priceBps : b.priceBps }));
+    if (b.readAt && b.readAt > (priceAtRef.current ?? 0) && !b.market) { priceAtRef.current = b.readAt; setPriceAt(b.readAt); }
   };
   const win = winnerName(bet);
   const p = pot(bet);
@@ -59,6 +77,7 @@ export default function BetLive({ initial, trail }: { initial: Bet; trail: Trail
       </div>
       {bet.parent ? <Post parent={bet.parent} tw={bet.tw} big /> : <p className="post-text" style={{ fontSize: 30 }}>{bet.name}</p>}
       <FaceOff bet={bet} big />
+      {priceAt ? <p className="asof">{bet.market ? "Odds from the pool on Solana" : "Stakes from the vault on Solana"}, read {clock(priceAt)}</p> : null}
       {bet.parent ? <div className="qline"><span className="kicker">Settles on</span><span className="q">{bet.name}</span></div> : null}
 
       <div className="bet-grid">
@@ -98,7 +117,7 @@ export default function BetLive({ initial, trail }: { initial: Bet; trail: Trail
             </div>
           </section>
         </div>
-        <TradePanel bet={bet} onBet={onBet} />
+        <TradePanel bet={bet} onBet={onBet} onPrice={bet.market ? onPrice : undefined} />
       </div>
     </>
   );

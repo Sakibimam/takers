@@ -36,6 +36,8 @@ export interface Bet {
   voidGraceSecs?: number;
   resolver?: string;
   resolution: Resolution | null;
+  /** ms epoch of the account read this record came from */
+  readAt?: number;
 }
 
 export interface TrailPoint { t: number; p: number; sig?: string }

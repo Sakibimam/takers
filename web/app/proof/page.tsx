@@ -1,10 +1,12 @@
 import Link from "next/link";
+import Refresher from "@/components/Refresher";
 import { listBets, proof } from "@/lib/server";
-import { acctUrl, ago, short, txUrl, usd } from "@/lib/format";
+import { acctUrl, ago, clock, short, txUrl, usd } from "@/lib/format";
 import type { Proof } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Proof" };
+export const maxDuration = 300;
 
 export default async function ProofPage() {
   let p: Proof | null = null;
@@ -13,10 +15,13 @@ export default async function ProofPage() {
   const bets = await listBets().catch(() => []);
   const byMarket = new Map(bets.filter((b) => b.market).map((b) => [b.market!, b]));
   const team = new Set(p?.teamWallets ?? []);
+  const age = p ? Math.max(0, Math.floor(Date.now() / 1000) - p.at) : 0;
+  const asOf = p ? `Traction, read from chain at ${clock(p.at * 1000)}${age > 60 ? `, ${ago(p.at)} ago; a new full read is running` : ""}` : "Traction, read from chain";
 
   return (
     <main className="page">
-      <span className="kicker">Traction, read from chain{p ? ` at ${new Date(p.at * 1000).toISOString().slice(11, 16)} UTC` : ""}</span>
+      <span className="kicker">{asOf}</span>
+      {!p || age > 60 ? <Refresher every={15000} /> : null}
       <h1 className="h1">Who actually <em>took</em> the bet</h1>
       <p className="lede" style={{ marginBottom: 32 }}>Every figure below comes from the pm-AMM program on Solana devnet: bet vault positions, swap transactions and their signers. Wallets run by the Takers team are listed at the bottom and counted apart.</p>
 

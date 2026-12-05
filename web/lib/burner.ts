@@ -55,11 +55,18 @@ export async function getBalances(connection: Connection, owner: PublicKey): Pro
 
 export type FundResult = { funded: true; sol: number; usdc: number } | { funded: false; reason: string };
 
-export async function fundWallet(connection: Connection, owner: PublicKey): Promise<FundResult> {
+let keeperFunds: Promise<boolean> | null = null;
+/** needUsdc false: only SOL is short, which the public faucet does not drip, so only the keeper is asked. */
+export async function fundWallet(connection: Connection, owner: PublicKey, needUsdc = true): Promise<FundResult> {
   try {
-    const res = await fetch("/api/fund", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: owner.toBase58() }) });
-    const body = await res.json().catch(() => ({}));
-    if (res.ok && (body.sol > 0 || body.musdc > 0)) return { funded: true, sol: body.sol || 0, usdc: body.musdc || 0 };
+    keeperFunds ??= fetch("/api/fund").then((r) => r.json()).then((j) => !!j.keeper).catch(() => false);
+    let body: { sol?: number; musdc?: number; error?: string } = {};
+    if (await keeperFunds) {
+      const res = await fetch("/api/fund", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: owner.toBase58() }) });
+      body = await res.json().catch(() => ({}));
+      if (res.ok && ((body.sol ?? 0) > 0 || (body.musdc ?? 0) > 0)) return { funded: true, sol: body.sol || 0, usdc: body.musdc || 0 };
+    }
+    if (!needUsdc) return { funded: false, reason: "this wallet needs devnet SOL" };
     const direct = await fetch(DEVNET.faucetUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: owner.toBase58(), role: "player" }) });
     const d = await direct.json().catch(() => ({}));
     if (!direct.ok) return { funded: false, reason: d.error ?? body.error ?? `faucet ${direct.status}` };

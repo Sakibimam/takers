@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useTakersWallet } from "./WalletProvider";
+import NeedsSol from "./NeedsSol";
 import { acctUrl, short, usd } from "@/lib/format";
 
 function WalletChip() {
@@ -20,6 +21,7 @@ function WalletChip() {
     w.status === "funding" ? "Funding wallet" :
     w.status === "loading" ? "Reading wallet" :
     w.status === "error" ? "Funding failed" :
+    w.status === "nosol" ? "Needs devnet SOL" :
     w.balances ? `${usd(w.balances.usdc)} mUSDC` : "Wallet";
   const installed = adapter.wallets.filter((x) => x.readyState === "Installed" || x.readyState === "Loadable");
   return (
@@ -40,6 +42,7 @@ function WalletChip() {
             <div><dt>SOL for fees</dt><dd>{w.balances ? w.balances.sol.toFixed(4) : "..."}</dd></div>
           </dl>
           {w.error ? <p className="err" style={{ margin: 0 }}>{w.error}</p> : null}
+          {w.status === "nosol" && w.publicKey ? <NeedsSol address={w.publicKey.toBase58()} usdc={w.balances?.usdc ?? 0} /> : null}
           <button className="btn sm ghost" onClick={() => w.fund()} disabled={w.status === "funding"}>
             {w.status === "funding" ? "Funding" : "Top up 1,000 mUSDC"}
           </button>

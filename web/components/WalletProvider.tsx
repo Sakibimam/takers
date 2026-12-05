@@ -8,7 +8,7 @@ import nacl from "tweetnacl";
 import bs58 from "bs58";
 import { DEVNET, LOW, patientFetch, clientFor, exportBurner, fundWallet, getBalances, importBurner, keypairWallet, loadOrCreateBurner, type Balances } from "@/lib/burner";
 
-export type Status = "loading" | "funding" | "ready" | "error";
+export type Status = "loading" | "funding" | "ready" | "nosol" | "error";
 interface Ctx {
   mode: "burner" | "wallet";
   publicKey: PublicKey | null;
@@ -18,7 +18,7 @@ interface Ctx {
   status: Status;
   error: string | null;
   refresh: () => Promise<void>;
-  fund: () => Promise<void>;
+  fund: (needUsdc?: boolean) => Promise<void>;
   signMessage: ((msg: Uint8Array) => Promise<Uint8Array>) | null;
   exportKey: () => string | null;
   importKey: (s: string) => void;
@@ -51,13 +51,14 @@ function Inner({ children }: { children: ReactNode }) {
     if (publicKey) setBalances(await getBalances(connection, publicKey).catch(() => null));
   }, [connection, publicKey]);
 
-  const fund = useCallback(async () => {
+  const fund = useCallback(async (needUsdc = true) => {
     if (!publicKey) return;
     setStatus("funding");
-    const r = await fundWallet(connection, publicKey);
+    const r = await fundWallet(connection, publicKey, needUsdc);
     const b = await getBalances(connection, publicKey).catch(() => null);
     setBalances(b);
-    if (!r.funded && (!b || b.sol === 0 || b.usdc === 0)) { setError(r.reason); setStatus("error"); }
+    if (!b || (!r.funded && b.usdc < LOW.usdc)) { setError(r.funded ? "could not read the wallet balance" : r.reason); setStatus("error"); }
+    else if (b.sol < LOW.sol) { setError(null); setStatus("nosol"); }
     else { setError(null); setStatus("ready"); }
   }, [connection, publicKey]);
 
@@ -69,11 +70,23 @@ function Inner({ children }: { children: ReactNode }) {
       const b = await getBalances(connection, publicKey).catch(() => null);
       if (off) return;
       setBalances(b);
-      if (mode === "burner" && (!b || b.sol < LOW.sol || b.usdc < LOW.usdc)) await fund();
-      else setStatus("ready");
+      if (mode === "burner" && (!b || b.sol < LOW.sol || b.usdc < LOW.usdc)) await fund(!b || b.usdc < LOW.usdc);
+      else setStatus(b && b.sol < LOW.sol ? "nosol" : "ready");
     })();
     return () => { off = true; };
   }, [connection, publicKey, mode, fund]);
+
+  // A wallet waiting on devnet SOL: re-read until it lands, then unlock trading.
+  useEffect(() => {
+    if (status !== "nosol" || !publicKey) return;
+    const t = setInterval(async () => {
+      const b = await getBalances(connection, publicKey).catch(() => null);
+      if (!b) return;
+      setBalances(b);
+      if (b.sol >= LOW.sol) { if (mode === "burner" && b.usdc < LOW.usdc) fund(); else setStatus("ready"); }
+    }, 8000);
+    return () => clearInterval(t);
+  }, [status, publicKey, connection, mode, fund]);
 
   const signMessage = useMemo(() => {
     if (mode === "wallet") return adapter.signMessage ?? null;

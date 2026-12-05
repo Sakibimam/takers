@@ -109,7 +109,7 @@ export default function NewBet({ tw }: { tw?: string }) {
         <aside className="panel quiet">
           <h3>What Takers reads</h3>
           <ol className="howto">
-            <li><span>Price claims on BTC, ETH or SOL settle from the Pyth feed on Solana.</span></li>
+            <li><span>Price claims on BTC, ETH or SOL settle from the Coinbase price at the deadline, checked against the Pyth feed on Solana.</span></li>
             <li><span>NFL games in the next week settle from the ESPN final score.</span></li>
             <li><span>Anything else settles by concession from the losing side or a named arbiter.</span></li>
           </ol>

@@ -1,8 +1,9 @@
-import { lib, invalidate } from "@/lib/server";
+import { hasKeeperKey, lib, invalidate } from "@/lib/server";
 import { errMsg, ipOf, json, limited } from "@/lib/ratelimit";
 export const dynamic = "force-dynamic";
 const H = /^@?\w{1,15}$/;
 export async function POST(req: Request) {
+  if (!hasKeeperKey()) return json({ error: "New bets open from X: reply bet? under the claim and tag @takersbet, and the Takers keeper opens it on Solana.", code: "no-keeper" }, 503);
   const b = await req.json().catch(() => null);
   if (!b) return json({ error: "bad body" }, 400);
   const now = Math.floor(Date.now() / 1000);

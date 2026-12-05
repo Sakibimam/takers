@@ -2,7 +2,7 @@ import Link from "next/link";
 import BoardRow from "@/components/BoardRow";
 import Refresher from "@/components/Refresher";
 import { listBets, trail } from "@/lib/server";
-import { pot, tab, usd } from "@/lib/format";
+import { clock, pot, tab, usd } from "@/lib/format";
 import type { Bet, TrailPoint } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +27,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
     rows.map((b) => (b.market && b.phase !== "opening" ? trail(b.market, b.endTs, b.priceBps, b.launchBps, b.createdAt).catch(() => null) : Promise.resolve(null))),
   );
   const staked = bets.reduce((a, b) => a + pot(b), 0);
+  const oldest = bets.reduce((a, b) => Math.min(a, b.readAt ?? a), Infinity);
 
   return (
     <main className="page">
@@ -48,6 +49,8 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
               </Link>
             ))}
           </nav>
+          {!failed && bets.length && isFinite(oldest) ? <p className="asof" style={{ marginBottom: 8 }}>Odds, stakes and phases read from Solana at {clock(oldest)} or later</p> : null}
+          {failed ? null : <Refresher every={15000} />}
           {failed ? (
             <div className="empty" aria-live="polite">
               <span className="big">Reading the board from Solana</span>
@@ -83,7 +86,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
             <h3>How a reply becomes a bet</h3>
             <ol className="howto">
               <li><span>Someone replies <b>bet?</b> to a claim on X and tags <b>@takersbet</b>.</span></li>
-              <li><span>Takers reads the claim, names the source that settles it (Pyth, ESPN, or the two people) and opens a pot on Solana.</span></li>
+              <li><span>Takers reads the claim, names the source that settles it (the Coinbase price checked against Pyth, the ESPN final score, or the two people) and opens a pot on Solana.</span></li>
               <li><span>Each side backs their handle. Stakes set the odds; half the pot becomes a market anyone can trade.</span></li>
               <li><span>The source reading lands on chain in the resolve transaction and winners claim the pot.</span></li>
             </ol>

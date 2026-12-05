@@ -1,7 +1,8 @@
 import "server-only";
-import { createRequire } from "node:module";
+import Module, { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
+import { after } from "next/server";
 import type { Bet, Proof, TrailPoint } from "./types";
 
 const ROOT = path.resolve(process.cwd(), "..");
@@ -10,48 +11,136 @@ let envLoaded = false;
 /** Modules from the repo root node_modules, so server code shares one copy of web3.js with lib/. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const rootRequire = (name: string): any => req(name);
+/**
+ * rpc-websockets (under web3.js) require()s uuid, which resolves to the ESM-only uuid@14. Vercel's Node
+ * runtime refuses require() of ESM, so point that one require at the CommonJS uuid@8 already in the
+ * install (it exports the same v1 that rpc-websockets calls). Locally Node loads either.
+ */
+function cjsUuidForRpcWebsockets() {
+  const store = path.join(ROOT, "node_modules", ".pnpm");
+  const dir = fs.existsSync(store) ? fs.readdirSync(store).find((d) => /^uuid@(8|9|10|11)\./.test(d)) : undefined;
+  if (!dir) return;
+  const cjs = path.join(store, dir, "node_modules", "uuid", "dist", "index.js");
+  if (!fs.existsSync(cjs)) return;
+  const M = Module as unknown as { _resolveFilename: (r: string, p?: { filename?: string }, ...a: unknown[]) => string };
+  const orig = M._resolveFilename;
+  M._resolveFilename = function (this: unknown, r, p, ...a) {
+    if (r === "uuid" && p?.filename?.includes("rpc-websockets")) return cjs;
+    return orig.call(this, r, p, ...a);
+  };
+}
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function lib(name: "board" | "keeper" | "core"): any {
-  if (!envLoaded) { req(path.join(ROOT, "lib", "env.cjs")); envLoaded = true; }
+  if (!envLoaded) { cjsUuidForRpcWebsockets(); req(path.join(ROOT, "lib", "env.cjs")); envLoaded = true; }
   return req(path.join(ROOT, "lib", name + ".cjs"));
 }
 
-/**
- * Stale-while-revalidate cache over chain reads. A value younger than ttl is served as is; an older one is
- * served at once while one background read refreshes it. Last good values persist to .cache/ so a restart
- * serves the board before the first RPC answer. Public devnet RPCs rate-limit hard; this keeps pages instant.
- */
-const DIR = path.join(process.cwd(), ".cache");
-type Entry<T> = { at: number; val?: T; p?: Promise<T> };
-const store = new Map<string, Entry<unknown>>();
-const file = (key: string) => path.join(DIR, key.replace(/[^\w.-]/g, "_") + ".json");
-function fromDisk<T>(key: string): Entry<T> | undefined {
-  try { const j = JSON.parse(fs.readFileSync(file(key), "utf8")); return { at: j.at, val: j.val }; } catch { return undefined; }
-}
-function toDisk(key: string, at: number, val: unknown) {
-  try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(file(key), JSON.stringify({ at, val })); } catch { /* cache is best effort */ }
-}
-function refresh<T>(key: string, fn: () => Promise<T>, e?: Entry<T>): Promise<T> {
-  if (e?.p) return e.p;
-  const p = fn().then(
-    (val) => { const at = Date.now(); store.set(key, { at, val }); toDisk(key, at, val); return val; },
-    (err) => { if (e?.val !== undefined) { store.set(key, { at: e.at, val: e.val }); return e.val; } store.delete(key); throw err; },
-  );
-  store.set(key, { at: e?.at ?? 0, val: e?.val, p });
-  return p;
-}
-async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>, waitMs = 9000): Promise<T> {
-  let e = store.get(key) as Entry<T> | undefined;
-  if (!e) { e = fromDisk<T>(key); if (e) store.set(key, e); }
-  if (e && e.val !== undefined) {
-    if (Date.now() - e.at >= ttlMs && !e.p) refresh(key, fn, e).catch(() => {});
-    return e.val;
-  }
-  const p = refresh(key, fn, e);
-  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("chain read still running")), waitMs))]);
+/** True when this server holds the keeper's signing key (local keeper host); a public deploy reads and relays only. */
+export function hasKeeperKey() {
+  lib("core");
+  const p = process.env.KEEPER_KEYPAIR;
+  return !!p && fs.existsSync(p);
 }
 
-export const listBets = () => cached<Bet[]>("bets", 10_000, () => withGpaFallback(() => lib("board").listBets(), listBetsViaSigs));
+/**
+ * In-memory read-through cache over chain reads, no disk. A value younger than maxAge is served as is.
+ * An older one triggers one shared read; the caller waits up to waitMs for it and otherwise gets the older
+ * value, which carries its own read time (readAt / at) so the page states its age instead of passing it off as live.
+ */
+type Entry<T> = { at: number; val?: T; p?: Promise<T> };
+const store = new Map<string, Entry<unknown>>();
+const timeout = (ms: number) => new Promise<"timeout">((r) => setTimeout(() => r("timeout"), ms));
+
+function start<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const e = store.get(key) as Entry<T> | undefined;
+  if (e?.p) return e.p;
+  const p = fn().then(
+    (val) => { store.set(key, { at: Date.now(), val }); return val; },
+    (err) => { const cur = store.get(key) as Entry<T> | undefined; if (cur) store.set(key, { at: cur.at, val: cur.val }); throw err; },
+  );
+  store.set(key, { at: e?.at ?? 0, val: e?.val, p });
+  try { after(() => p.catch(() => {})); } catch { /* outside a request: nothing to keep alive */ }
+  return p;
+}
+
+async function cached<T>(key: string, maxAgeMs: number, fn: () => Promise<T>, waitMs: number): Promise<T> {
+  const e = store.get(key) as Entry<T> | undefined;
+  if (e && e.val !== undefined && Date.now() - e.at < maxAgeMs) return e.val;
+  const p = start(key, fn);
+  const r = await Promise.race([p.then((v) => ({ v }), (err) => ({ err })), timeout(waitMs)]);
+  if (r !== "timeout" && "v" in r) return r.v;
+  if (e && e.val !== undefined) return e.val;
+  if (r === "timeout") throw new Error("chain read still running");
+  throw r.err;
+}
+
+const stamp = (b: Bet | null): Bet | null => (b ? { ...b, readAt: Date.now() } : null);
+/**
+ * lib/board.getBet reads the address as a bet vault first, which throws on a long-mode market account.
+ * For those, the market account itself gives price, phase and outcome; the memo-derived fields (sides,
+ * source, parent post) come from the bet list, which never change.
+ */
+async function readBet(address: string): Promise<Bet | null> {
+  try { return stamp(await lib("board").getBet(address)); } catch (e) {
+    if (!/discriminator/i.test(String((e as Error)?.message || e))) throw e;
+    const core = lib("core");
+    const { PublicKey } = req("@solana/web3.js");
+    const m = await core.readClient().fetchMarket(new PublicKey(address));
+    if (!m) return null;
+    const prev = ((store.get("bet:" + address) as Entry<Bet | null> | undefined)?.val) ?? (await listAll()).find((b) => b.address === address);
+    if (!prev) throw e;
+    const now = Math.floor(Date.now() / 1000);
+    if (m.resolved && !prev.resolution) invalidate();
+    return stamp({
+      ...prev, priceBps: Math.round(core.priceOf(m, now) * 10000),
+      phase: m.resolved ? "settled" : now >= core.toNum(m.endTs) ? "ended" : "live",
+      settled: !!m.resolved, winningSide: m.resolved ? m.winningSide : 0,
+    });
+  }
+}
+
+/** One bet, at most 4 s old when the RPC answers. */
+export const getBet = (address: string) => cached<Bet | null>("bet:" + address, 4_000, () => readBet(address), 8_000);
+
+/** Read past the cache, right after a transaction. */
+export async function freshBet(address: string): Promise<Bet | null> {
+  const running = (store.get("bet:" + address) as Entry<Bet | null> | undefined)?.p;
+  if (running) await running.catch(() => null);
+  const p = start("bet:" + address, () => readBet(address));
+  const r = await Promise.race([p.catch(() => null), timeout(12_000)]);
+  if (r && r !== "timeout") return r;
+  return ((store.get("bet:" + address) as Entry<Bet | null> | undefined)?.val as Bet | null) ?? null;
+}
+
+/** Which bets exist changes rarely: the list is read at most once a minute. */
+const listAll = () => cached<Bet[]>("list", 60_000, async () => {
+  const bets: Bet[] = await withGpaFallback(() => lib("board").listBets(), listBetsViaSigs);
+  const now = Date.now();
+  for (const b of bets) {
+    const k = "bet:" + b.address, e = store.get(k);
+    if (!e || e.at < now) store.set(k, { ...e, at: now, val: { ...b, readAt: now } });
+  }
+  return bets;
+}, 9_000);
+
+/**
+ * The board: the cached list for which bets exist, then each card's price, stakes and phase from its own
+ * account reads, never older than 15 s when the RPC answers.
+ */
+export async function listBets(): Promise<Bet[]> {
+  const bets = await listAll();
+  const out: Bet[] = new Array(bets.length);
+  let i = 0;
+  const worker = async () => {
+    while (i < bets.length) {
+      const k = i++;
+      const b = bets[k];
+      out[k] = (await cached<Bet | null>("bet:" + b.address, 15_000, () => readBet(b.address), 6_000).catch(() => null)) ?? b;
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  return out;
+}
 
 /** Keyed RPCs on free tiers (Alchemy) refuse getProgramAccounts; lib/board needs it. Retry without it. */
 async function withGpaFallback<T>(primary: () => Promise<T>, fallback: () => Promise<T>): Promise<T> {
@@ -62,7 +151,6 @@ async function withGpaFallback<T>(primary: () => Promise<T>, fallback: () => Pro
 }
 
 const known = { addrs: new Set<string>(), seen: new Set<string>(), newest: undefined as string | undefined };
-(() => { const d = fromDisk<{ addrs: string[]; newest?: string }>("known"); if (d?.val) { d.val.addrs.forEach((a) => known.addrs.add(a)); known.newest = d.val.newest; } })();
 /**
  * Every Takers bet without getProgramAccounts: walk the keeper's signatures, keep the create transactions
  * (their Memo carries {"v":1,"tw":...} and no "res"), and take the program-owned accounts they wrote.
@@ -96,9 +184,10 @@ async function listBetsViaSigs(): Promise<Bet[]> {
     infos.forEach((inf: any, i: number) => { if (inf && inf.owner.toBase58() === program) known.addrs.add(cands[i].toBase58()); });
   }
   if (fresh.length) known.newest = fresh[0].signature;
-  toDisk("known", Date.now(), { addrs: [...known.addrs], newest: known.newest });
   const out: Bet[] = [];
+  const hidden: Set<string> = board.hiddenVaults ? board.hiddenVaults() : new Set();
   for (const a of known.addrs) {
+    if (hidden.has(a)) continue;
     const b = await board.getBet(a, conn).catch(() => null);
     if (b && b.createdSig && !/^probe/.test(b.name)) out.push(b);
   }
@@ -110,7 +199,7 @@ async function proofViaSigs(): Promise<Proof> {
   const board = lib("board"), core = lib("core");
   const conn = core.connection();
   const { PublicKey } = req("@solana/web3.js");
-  const bets = await listBets();
+  const bets = await listAll();
   const team = new Set<string>([...board.teamWallets(), board.keeperPk().toBase58()]);
   const committers = new Map<string, number>();
   const usdc = core.USDC.toBase58();
@@ -142,37 +231,32 @@ async function proofViaSigs(): Promise<Proof> {
     teamWallets: [...team], recent: trades.sort((a, b) => b.time - a.time).slice(0, 20), at: Math.floor(Date.now() / 1000),
   };
 }
-export const getBet = async (address: string): Promise<Bet | null> => {
-  const hit = (await listBetsIfCached())?.find((b) => b.address === address);
-  return cached<Bet | null>("bet:" + address, 10_000, () => lib("board").getBet(address), hit ? 0 : 9000).catch((e) => { if (hit) return hit; throw e; });
-};
-async function listBetsIfCached() {
-  const e = (store.get("bets") as Entry<Bet[]> | undefined) ?? fromDisk<Bet[]>("bets");
-  return e?.val;
-}
-export const proof = () => cached<Proof>("proof", 30_000, () => withGpaFallback(() => lib("board").proof(), proofViaSigs), 15000);
 
-/** Fresh read for one bet after a transaction; falls back to the cached record when the RPC is busy. */
-export async function freshBet(address: string): Promise<Bet | null> {
-  const e = store.get("bet:" + address) as Entry<Bet | null> | undefined;
-  const p = refresh("bet:" + address, () => lib("board").getBet(address), e ? { at: e.at, val: e.val } : undefined);
-  store.delete("bets");
-  const old = fromDisk<Bet[]>("bets");
-  if (old) store.set("bets", { at: 0, val: old.val });
-  return Promise.race([p, new Promise<Bet | null>((r) => setTimeout(() => r((e?.val as Bet | null) ?? null), 12000))]);
-}
+/** Traction counts: a full read at most a minute old when the RPC answers; an older one comes back with its own read time. */
+export const proof = () => cached<Proof>("proof", 60_000, () => {
+  // lib proof() leans on getProgramAccounts, which public devnet throttles for minutes; after 15 s the
+  // signature walk (no getProgramAccounts) starts too, and whichever full read lands first is served.
+  const primary = withGpaFallback(() => lib("board").proof() as Promise<Proof>, proofViaSigs);
+  const second = new Promise<Proof>((res, rej) => setTimeout(() => proofViaSigs().then(res, rej), 15_000));
+  return Promise.any([primary, second]);
+}, 25_000);
+
 export function invalidate(address?: string) {
-  const b = store.get("bets"); if (b) store.set("bets", { ...b, at: 0 });
-  if (address) { const x = store.get("bet:" + address); if (x) store.set("bet:" + address, { ...x, at: 0 }); }
+  for (const k of ["list", "proof", ...(address ? ["bet:" + address] : [])]) {
+    const e = store.get(k);
+    if (e) store.set(k, { ...e, at: 0 });
+  }
 }
 
+const swaps = new Map<string, TrailPoint[]>();
 const txCache = new Map<string, TrailPoint | null>();
 /**
  * YES price trail from the market's swap transactions: each swap's average fill price,
  * read from the trader's token balance changes (USDC against YES or NO), fee removed.
+ * The swap list is cached for 20 s; the last point is always the bet's current price.
  */
-export function trail(market: string, endTs: number, nowBps: number, startBps?: number, startTs?: number | null) {
-  return cached<TrailPoint[]>("trail:" + market, 30_000, async () => {
+export async function trail(market: string, endTs: number, nowBps: number, startBps?: number, startTs?: number | null) {
+  const pts = await cached<TrailPoint[]>("trail:" + market, 20_000, async () => {
     const core = lib("core");
     const { PublicKey } = req("@solana/web3.js");
     const conn = core.connection();
@@ -180,7 +264,7 @@ export function trail(market: string, endTs: number, nowBps: number, startBps?: 
     const mk = new PublicKey(market);
     const yesMint = client.yesMint(mk).toBase58(), noMint = client.noMint(mk).toBase58(), usdc = core.USDC.toBase58();
     const sigs = await core.retry("sigs", () => conn.getSignaturesForAddress(mk, { limit: 120 }, "confirmed"));
-    const pts: TrailPoint[] = [];
+    const out: TrailPoint[] = [];
     for (const s of sigs) {
       if (s.err) continue;
       let pt = txCache.get(s.signature);
@@ -202,13 +286,16 @@ export function trail(market: string, endTs: number, nowBps: number, startBps?: 
         }
         txCache.set(s.signature, pt);
       }
-      if (pt) pts.push(pt);
+      if (pt) out.push(pt);
     }
-    pts.sort((a, b) => a.t - b.t);
-    const out: TrailPoint[] = [];
-    if (startBps && startTs) out.push({ t: startTs, p: startBps / 10000 });
-    out.push(...pts);
-    out.push({ t: Math.min(Math.floor(Date.now() / 1000), endTs), p: nowBps / 10000 });
+    out.sort((a, b) => a.t - b.t);
+    swaps.set(market, out);
     return out;
-  }, 4000);
+  }, 4_000).catch(() => swaps.get(market) ?? null);
+  if (!pts) return null;
+  const out: TrailPoint[] = [];
+  if (startBps && startTs) out.push({ t: startTs, p: startBps / 10000 });
+  out.push(...pts);
+  out.push({ t: Math.min(Math.floor(Date.now() / 1000), endTs), p: nowBps / 10000 });
+  return out;
 }

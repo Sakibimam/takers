@@ -41,8 +41,13 @@ export const PHASE_LABEL: Record<Phase, string> = {
 };
 
 export const SRC_LABEL: Record<Bet["src"], string> = {
-  pyth: "Pyth price feed", espn: "ESPN final score", rpc: "Solana RPC count", judge: "Concession or named arbiter",
+  pyth: "Coinbase price at the deadline", espn: "ESPN final score", rpc: "Solana RPC count", judge: "Concession or named arbiter",
 };
+
+/** "23:41:05 UTC" from a ms epoch; same string on server and client. */
+export const clock = (ms: number) => new Date(ms).toISOString().slice(11, 19) + " UTC";
+const iso = (secs: number) => new Date(secs * 1000).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+export const isoUtc = iso;
 
 export function pot(b: Bet) {
   return b.kind === "bet" ? b.yesTotal + b.noTotal : 0;

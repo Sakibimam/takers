@@ -6,10 +6,17 @@ import { mapAnchorError, type MarketAccount } from "@pm-amm/sdk";
 import { swapWithGuard } from "@/lib/simulate";
 import { estimateSwapOutput, i80f48ToNumber, priceFromReserves } from "@pm-amm/sdk/math";
 import { useTakersWallet, sigB58 } from "./WalletProvider";
-import { SRC_LABEL, corners, txUrl, usd } from "@/lib/format";
+import { corners, txUrl, usd } from "@/lib/format";
+import NeedsSol from "./NeedsSol";
 import type { Bet } from "@/lib/types";
 
 type Side = "yes" | "no";
+const SETTLE_TEXT: Record<Bet["src"], string> = {
+  pyth: "The keeper takes the opening price of the first Coinbase 1-minute candle at or after the deadline, checks it against the Pyth feed on Solana, writes both readings into the resolve transaction and settles the pot.",
+  espn: "The keeper reads the ESPN final score, writes it into the resolve transaction and settles the pot.",
+  rpc: "The keeper reads the count from Solana RPC, writes it into the resolve transaction and settles the pot.",
+  judge: "",
+};
 type Msg = { kind: "ok" | "err" | "wait"; text: string; sig?: string } | null;
 interface Pos { stakeYes: number; stakeNo: number; yes: number; no: number; yesRaw: bigint; noRaw: bigint }
 
@@ -31,7 +38,7 @@ function marketState(m: MarketAccount, endTs: number) {
   return { x, y, lEff, lEffQuote, price: priceFromReserves(x, y, lEff) };
 }
 
-export default function TradePanel({ bet, onBet }: { bet: Bet; onBet: (b: Bet) => void }) {
+export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (b: Bet) => void; onPrice?: (bps: number, at: number) => void }) {
   const w = useTakersWallet();
   const c = corners(bet);
   const name = (s: Side) => (s === "yes" ? c.yes : c.no);
@@ -65,10 +72,12 @@ export default function TradePanel({ bet, onBet }: { bet: Bet; onBet: (b: Bet) =
     ]);
     setMarket(m);
     setPos(p);
+    if (m && onPrice) onPrice(Math.round(marketState(m, bet.endTs).price * 10000), Date.now());
     return m;
-  }, [w.client, w.publicKey, w.connection, marketPk, vault, bet.kind]);
+  }, [w.client, w.publicKey, w.connection, marketPk, vault, bet.kind, bet.endTs, onPrice]);
 
-  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
+  // The pool is re-read every 8 s so the odds on the page track every trade, not just this wallet's.
+  useEffect(() => { load(); const t = setInterval(load, 8000); return () => clearInterval(t); }, [load]);
 
   const after = useCallback(async (sig: string, text: string) => {
     setMsg({ kind: "ok", text, sig });
@@ -153,7 +162,7 @@ export default function TradePanel({ bet, onBet }: { bet: Bet; onBet: (b: Bet) =
   ) : null;
   const walletLine = (
     <div className="txline" style={{ marginTop: 0, marginBottom: 12, color: "var(--ink-2)" }}>
-      {w.status === "ready" ? <>Wallet holds <b className="mono" style={{ color: "var(--ink)" }}>{usd(bal)} mUSDC</b></> : w.status === "error" ? <span className="err">{w.error}</span> : <>Setting up your devnet wallet with 1,000 mUSDC</>}
+      {w.status === "ready" ? <>Wallet holds <b className="mono" style={{ color: "var(--ink)" }}>{usd(bal)} mUSDC</b></> : w.status === "nosol" && w.publicKey ? <NeedsSol address={w.publicKey.toBase58()} usdc={bal} /> : w.status === "error" ? <span className="err">{w.error}</span> : <>Setting up your devnet wallet with 1,000 mUSDC</>}
     </div>
   );
 
@@ -274,7 +283,7 @@ export default function TradePanel({ bet, onBet }: { bet: Bet; onBet: (b: Bet) =
   return (
     <div className="panel">
       <h3>{bet.phase === "settled" || bet.phase === "void" ? "Collect" : bet.phase === "refund" ? "Refunds" : "Awaiting the result"}</h3>
-      {bet.phase === "ended" && bet.src !== "judge" ? <p style={{ marginTop: 0 }}>The deadline has passed. The keeper reads the {SRC_LABEL[bet.src]}, writes the reading into the resolve transaction and settles the pot.</p> : null}
+      {bet.phase === "ended" && bet.src !== "judge" ? <p style={{ marginTop: 0 }}>The deadline has passed. {SETTLE_TEXT[bet.src]}</p> : null}
       {bet.phase === "ended" && bet.src === "judge" ? (
         <>
           <p style={{ marginTop: 0 }}>This one settles by concession. A wallet holding at least half of a side&rsquo;s stake can concede, and the other side takes the pot at once. Without a concession the named arbiter rules.</p>

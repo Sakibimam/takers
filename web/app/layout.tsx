@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="foot-in">
               <span>Solana devnet · mUSDC</span>
               <a className="link" href="https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet" target="_blank" rel="noreferrer">pm-AMM program GV1F…N16y</a>
-              <a className="link" href="/proof">Every number on this site is read from chain</a>
+              <a className="link" href="/proof">Read from Solana, no database, every read timestamped</a>
             </div>
           </footer>
         </Providers>

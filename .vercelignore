@@ -1,0 +1,17 @@
+node_modules
+web/node_modules
+web/.next
+web/.cache
+.git
+.keys
+.env
+.env.*
+.keeper/*
+!.keeper/memo-cache.json
+.progress
+.ref
+proof/tmp
+spikes
+gtm
+ops
+*.log
