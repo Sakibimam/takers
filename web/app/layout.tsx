@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Newsreader, IBM_Plex_Mono } from "next/font/google";
+import "@/lib/uuidfix";
 import Providers from "@/components/WalletProvider";
 import Masthead from "@/components/Masthead";
 import "./globals.css";

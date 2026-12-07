@@ -1,5 +1,6 @@
 import "server-only";
-import Module, { createRequire } from "node:module";
+import "./uuidfix";
+import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
 import { after } from "next/server";
@@ -11,27 +12,9 @@ let envLoaded = false;
 /** Modules from the repo root node_modules, so server code shares one copy of web3.js with lib/. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const rootRequire = (name: string): any => req(name);
-/**
- * rpc-websockets (under web3.js) require()s uuid, which resolves to the ESM-only uuid@14. Vercel's Node
- * runtime refuses require() of ESM, so point that one require at the CommonJS uuid@8 already in the
- * install (it exports the same v1 that rpc-websockets calls). Locally Node loads either.
- */
-function cjsUuidForRpcWebsockets() {
-  const store = path.join(ROOT, "node_modules", ".pnpm");
-  const dir = fs.existsSync(store) ? fs.readdirSync(store).find((d) => /^uuid@(8|9|10|11)\./.test(d)) : undefined;
-  if (!dir) return;
-  const cjs = path.join(store, dir, "node_modules", "uuid", "dist", "index.js");
-  if (!fs.existsSync(cjs)) return;
-  const M = Module as unknown as { _resolveFilename: (r: string, p?: { filename?: string }, ...a: unknown[]) => string };
-  const orig = M._resolveFilename;
-  M._resolveFilename = function (this: unknown, r, p, ...a) {
-    if (r === "uuid" && p?.filename?.includes("rpc-websockets")) return cjs;
-    return orig.call(this, r, p, ...a);
-  };
-}
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function lib(name: "board" | "keeper" | "core"): any {
-  if (!envLoaded) { cjsUuidForRpcWebsockets(); req(path.join(ROOT, "lib", "env.cjs")); envLoaded = true; }
+  if (!envLoaded) { req(path.join(ROOT, "lib", "env.cjs")); envLoaded = true; }
   return req(path.join(ROOT, "lib", name + ".cjs"));
 }
 
