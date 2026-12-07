@@ -2,11 +2,11 @@
  "bets": 12,
  "settled": 4,
  "committers": 6,
- "committersOutside": 2,
+ "committersOutside": 0,
  "swapSigners": 4,
- "swapSignersOutside": 1,
+ "swapSignersOutside": 0,
  "trades": 15,
- "tradesOutside": 1,
+ "tradesOutside": 0,
  "volumeUsdc": 68,
  "feesUsdc": 1.36,
  "committedUsdc": 260.999999,
@@ -19,24 +19,11 @@
   "E9Jr9ZPqokJ3CHDyam7Z7v2411wWMUcmpFGNzGncnEQB",
   "FFTNgK4MJ23AosYzSmiKtPwZSd8oxZFk6SBsdVHxvpFX",
   "J8uNJFh5TfQcTcr52tdmJzj6JWAJ9vaRvoB8ihCmQ8Xy",
+  "8cSUq5CuBAXVGtpzvHUjKDHsEHf7nHpbnVLYbV4ixrBB",
+  "DrAzcF1dMw4ixA1FfTyTgiWq56jLtd9PF6NahQnc6NfT",
   "8u5TjntRg12suKMGSYYBx7PLzFRBnvebyu78HRbDQUbe"
  ],
- "outside": [
-  {
-   "wallet": "8cSUq5CuBAXVGtpzvHUjKDHsEHf7nHpbnVLYbV4ixrBB",
-   "staked": 6,
-   "trades": 1,
-   "traded": 10,
-   "last": 1796665300
-  },
-  {
-   "wallet": "DrAzcF1dMw4ixA1FfTyTgiWq56jLtd9PF6NahQnc6NfT",
-   "staked": 14,
-   "trades": 0,
-   "traded": 0,
-   "last": 0
-  }
- ],
+ "outside": [],
  "recent": [
   {
    "sig": "3RZcCJ8GzvvbhaWv6irmL1M7vnWkoQQa4vX1hJqGSJJzNtfvwRKBeNryM9DTviUQiFQq3rjYaZsGqefKU2ZWYTzB",
@@ -159,5 +146,5 @@
    "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
   }
  ],
- "at": 1796665475
+ "at": 1796665944
 }
