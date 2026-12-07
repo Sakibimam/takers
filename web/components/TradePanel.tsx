@@ -164,7 +164,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
   ) : null;
   const walletLine = (
     <div className="txline" style={{ marginTop: 0, marginBottom: 12, color: "var(--ink-2)" }}>
-      {w.status === "ready" ? <>Wallet holds <b className="mono" style={{ color: "var(--ink)" }}>{usd(bal)} mUSDC</b></> : w.status === "nosol" && w.publicKey ? <NeedsSol address={w.publicKey.toBase58()} usdc={bal} /> : w.status === "error" ? <span className="err">{w.error}</span> : <>Setting up your devnet wallet with 1,000 mUSDC</>}
+      {w.status === "ready" ? <>Wallet holds <b className="mono" style={{ color: "var(--ink)" }}>{usd(bal)} mUSDC</b></> : w.status === "nosol" && w.publicKey ? <NeedsSol address={w.publicKey.toBase58()} usdc={bal} /> : w.status === "error" ? <span className="err">{w.error}</span> : <>Setting up your devnet wallet with mUSDC and SOL</>}
     </div>
   );
 

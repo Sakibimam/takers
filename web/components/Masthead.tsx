@@ -44,7 +44,7 @@ function WalletChip() {
           {w.error ? <p className="err" style={{ margin: 0 }}>{w.error}</p> : null}
           {w.status === "nosol" && w.publicKey ? <NeedsSol address={w.publicKey.toBase58()} usdc={w.balances?.usdc ?? 0} /> : null}
           <button className="btn sm ghost" onClick={() => w.fund()} disabled={w.status === "funding"}>
-            {w.status === "funding" ? "Funding" : "Top up 1,000 mUSDC"}
+            {w.status === "funding" ? "Funding" : "Top up 30 mUSDC"}
           </button>
           {w.mode === "burner" ? (
             installed.length ? (

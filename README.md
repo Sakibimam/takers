@@ -6,7 +6,7 @@ Live on devnet: https://takers-chi.vercel.app
 
 ## What you can do on the live app
 
-- **Open the app and trade in under a minute.** The built-in burner wallet is funded on first open with 50 mUSDC and 0.012 SOL by a devnet sponsor, with no external faucet. A buy lands on the pm-AMM program and the bar moves.
+- **Open the app and trade in under a minute.** The built-in burner wallet is funded on first open with 30 mUSDC and 0.012 SOL by a devnet sponsor, with no external faucet. A buy lands on the pm-AMM program and the bar moves.
 - **Start a bet without X.** Paste a claim at `/new`. Takers names the settlement source and prices the odds, the sponsor signs the create, your burner stakes YES and a second burner stakes NO, and the market opens when stakes close. The same bet opens from X with a reply of `bet?` and a tag of the bot handle.
 - **The board.** Every bet is the argument itself: the quoted X post, the two sides facing each other, a bar split at the current odds, the pot and the time left. Odds are read from the pm-AMM pool on Solana and carry the time of the read.
 - **Take a side.** Open a bet and buy or sell YES or NO against the pool with the burner wallet or with Phantom or Solflare on devnet. The slippage guard comes from the program's own simulated answer, so a swap lands even on a market nobody has touched for minutes.
