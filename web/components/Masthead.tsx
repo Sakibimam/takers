@@ -76,6 +76,7 @@ export default function Masthead() {
           <Link href="/" aria-current={cur("/")}>Board</Link>
           <Link href="/new" aria-current={cur("/new")}>Start a bet</Link>
           <Link href="/proof" aria-current={cur("/proof")}>Proof</Link>
+          <Link href="/stats" aria-current={cur("/stats")}>Stats</Link>
         </nav>
         <WalletChip />
       </div>

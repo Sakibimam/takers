@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTakersWallet } from "./WalletProvider";
+import { clientFor, fundAndWait, keypairWallet, loadSecondBurner } from "@/lib/burner";
+import { PublicKey } from "@solana/web3.js";
 import Post from "./Post";
 import FaceOff from "./FaceOff";
 import { BOT_HANDLE, SRC_LABEL, dateUtc } from "@/lib/format";
@@ -13,8 +16,18 @@ interface Spec {
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 const toLocal = (ts: number) => new Date(ts * 1000).toISOString().slice(0, 16);
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The vault was just created on a node that may not have it yet: retry the stake until it lands. */
+async function withRetry<T>(fn: () => Promise<T>) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) { if (i >= 5) throw e; await sleep(2500); }
+  }
+}
+
 export default function NewBet({ tw }: { tw?: string }) {
   const router = useRouter();
+  const w = useTakersWallet();
+  const [step, setStep] = useState<string>("");
   const [input, setInput] = useState(tw ? `https://x.com/i/status/${tw}` : "");
   const [spec, setSpec] = useState<Spec | null>(null);
   const [busy, setBusy] = useState<"" | "preview" | "create">("");
@@ -45,6 +58,18 @@ export default function NewBet({ tw }: { tw?: string }) {
       const r = await fetch("/api/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(spec) });
       const j = await r.json();
       if (!r.ok || j.error) throw new Error(j.error || "creation failed");
+      // Hosted app: no seed pot. This burner takes YES and a second burner takes NO, at the opening odds, so the market has both sides.
+      if (j.sponsor && w.client) {
+        const pot = 20, yes = Math.min(pot - 1, Math.max(1, Math.round((pot * spec.seedBps) / 10000))), no = pot - yes;
+        const vault = new PublicKey(j.address);
+        setStep("Your burner stakes " + yes + " mUSDC on YES");
+        await withRetry(() => w.client!.send.betCommit(vault, "yes", yes));
+        setStep("Funding the second burner");
+        const kp2 = loadSecondBurner();
+        await fundAndWait(w.connection, kp2.publicKey, no);
+        setStep("The second burner stakes " + no + " mUSDC on NO");
+        await withRetry(() => clientFor(w.connection, keypairWallet(kp2)).send.betCommit(vault, "no", no));
+      }
       router.push(`/b/${j.address}`);
     } catch (e) { setErr(e instanceof Error ? e.message : String(e)); setBusy(""); }
   };
@@ -105,7 +130,7 @@ export default function NewBet({ tw }: { tw?: string }) {
             <div><dt>Settled by</dt><dd>{SRC_LABEL[spec.src]}</dd></div>
             <div><dt>Deadline</dt><dd>{dateUtc(spec.endTs)}</dd></div>
             {spec.calcBps ? <div><dt>Model odds from the source</dt><dd>{Math.round(spec.calcBps / 100)}%</dd></div> : null}
-            <div><dt>Seed pot from Takers</dt><dd>20 mUSDC</dd></div>
+            <div><dt>Pot, staked by two burners</dt><dd>20 mUSDC</dd></div>
           </dl>
           {canCreate === false ? (
             <>
@@ -117,8 +142,8 @@ export default function NewBet({ tw }: { tw?: string }) {
             </>
           ) : (
             <>
-              <button className="btn signal block" disabled={busy !== "" || qb < 1 || qb > 64 || canCreate === null} onClick={create}>{busy === "create" ? "Opening the bet on Solana" : "Open this bet"}</button>
-              <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>Takers signs the create transaction, writes the terms into its memo and seeds the pot at these odds. Both sides can stake as soon as it lands.</p>
+              <button className="btn signal block" disabled={busy !== "" || qb < 1 || qb > 64 || canCreate === null || w.status !== "ready"} onClick={create}>{busy === "create" ? (step || "Opening the bet on Solana") : "Open this bet and stake both sides"}</button>
+              <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>Takers signs the create transaction and writes the terms into its memo. Your burner stakes YES and a second burner stakes NO at these odds, so the pot is funded by two wallets before the market opens. Anyone can back either side until stakes close.</p>
             </>
           )}
         </div>

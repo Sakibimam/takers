@@ -10,8 +10,8 @@ const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variabl
 
 export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
-  title: { default: "Takers: reply bet? and it is on", template: "%s · Takers" },
-  description: "Someone replies bet? under an argument on X. Takers turns it into a funded, odds-set bet on Solana that anyone can take a side on until it settles.",
+  title: { default: "Takers: two-party escrow, settled on chain", template: "%s · Takers" },
+  description: "Two people stake on one claim. Takers escrows both sides on Solana, opens the pot as a market anyone can trade, and writes the settlement source and reading into the resolve transaction.",
 };
 export const viewport: Viewport = { themeColor: "#f2eee5", width: "device-width", initialScale: 1 };
 

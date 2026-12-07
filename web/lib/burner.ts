@@ -36,6 +36,14 @@ export function loadOrCreateBurner(): Keypair {
   localStorage.setItem(STORAGE_KEY, bs58.encode(kp.secretKey));
   return kp;
 }
+/** A second burner for the opposing side of a bet opened from the hosted app: same funding path, its own key. */
+export function loadSecondBurner(): Keypair {
+  const k = "takers-burner-2", saved = localStorage.getItem(k);
+  if (saved) { try { return Keypair.fromSecretKey(bs58.decode(saved)); } catch { /* replaced below */ } }
+  const kp = Keypair.generate();
+  localStorage.setItem(k, bs58.encode(kp.secretKey));
+  return kp;
+}
 export const exportBurner = () => localStorage.getItem(STORAGE_KEY);
 export function importBurner(secret: string): Keypair {
   const kp = Keypair.fromSecretKey(bs58.decode(secret.trim()));
@@ -78,6 +86,17 @@ export async function fundWallet(connection: Connection, owner: PublicKey, needU
 }
 
 export const LOW = { sol: 0.003, usdc: 10 };
+
+/** Funds any wallet from the hosted sponsor and waits until the balances can pay for a stake. */
+export async function fundAndWait(connection: Connection, owner: PublicKey, needUsdc: number) {
+  for (let i = 0; i < 12; i++) {
+    const b = await getBalances(connection, owner).catch(() => null);
+    if (b && b.sol >= LOW.sol && b.usdc >= needUsdc) return b;
+    if (i % 4 === 0) await fundWallet(connection, owner, true);
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  throw new Error("could not fund the second burner");
+}
 
 export function keypairWallet(kp: Keypair) {
   const sign = <T extends Transaction | VersionedTransaction>(tx: T): T => {

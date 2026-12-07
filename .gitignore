@@ -12,3 +12,5 @@ proof/tmp
 .keeper/
 .ref/
 .vercel
+web/tsconfig.tsbuildinfo
+.tk*.cjs

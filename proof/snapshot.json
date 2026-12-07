@@ -1,15 +1,15 @@
 {
  "bets": 5,
- "settled": 2,
+ "settled": 4,
  "committers": 4,
  "committersOutside": 0,
  "swapSigners": 3,
- "swapSignersOutside": 1,
- "trades": 10,
- "tradesOutside": 1,
- "volumeUsdc": 36,
- "feesUsdc": 0.72,
- "committedUsdc": 119.999999,
+ "swapSignersOutside": 0,
+ "trades": 14,
+ "tradesOutside": 0,
+ "volumeUsdc": 58,
+ "feesUsdc": 1.16,
+ "committedUsdc": 120.999999,
  "teamWallets": [
   "4Xhu4P65j93cVQhWw7Cxwaa9GaZ3uN1hu9Nv25BKeNQ8",
   "3R3Zu9rnN1yRCumxPARU6H67EESnzjrMo3i2P2p1uiyo",
@@ -17,9 +17,44 @@
   "8WGmD6WkWUKHCYn2in3TDWzAhgaTt4UZn3uinYxUkQhi",
   "8BCWtpcysehsQJLVS3YMBsFs8k9d7UazDru7XwoAFhUz",
   "E9Jr9ZPqokJ3CHDyam7Z7v2411wWMUcmpFGNzGncnEQB",
+  "FFTNgK4MJ23AosYzSmiKtPwZSd8oxZFk6SBsdVHxvpFX",
+  "J8uNJFh5TfQcTcr52tdmJzj6JWAJ9vaRvoB8ihCmQ8Xy",
   "8u5TjntRg12suKMGSYYBx7PLzFRBnvebyu78HRbDQUbe"
  ],
+ "outside": [],
  "recent": [
+  {
+   "sig": "3qnF3azskedRxWnziJ2xY1hZ64UmC3FShfWN4KcM3GPMN3uEntjD31VnkX6SP3D5JqVupmt5uNz6vwpri2VBerA",
+   "signer": "E9Jr9ZPqokJ3CHDyam7Z7v2411wWMUcmpFGNzGncnEQB",
+   "time": 1796431210,
+   "usdc": 10,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "38FQTfWQwmsrhmXMtJ3nizNapKj8SwGYS6s29i93irweMJGK8ATm2C1QyQp9WgMBA4aNz2HUb2ABuEidUgowmjNc",
+   "signer": "E9Jr9ZPqokJ3CHDyam7Z7v2411wWMUcmpFGNzGncnEQB",
+   "time": 1796430282,
+   "usdc": 10,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "aXuC9VdFHfhdwLErq24isjWEyV3CpUSWdeHaL9oWCf4DbQCokhYznVDU1Dz36BVDk2vqk2znt7TmejaAMC4zxbW",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796430072,
+   "usdc": 1,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
+  {
+   "sig": "2dDDDpQASdvtH9wT3hovAjC4bDYTq2svpSEyqPQGJFi17xAt9L3AvNeVeCfVNpyDMTCQLuYpVA71VpXmsGHwTeWF",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796430006,
+   "usdc": 1,
+   "buy": true,
+   "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
+  },
   {
    "sig": "o8eb7WnSSZWDBJymAnC49piZWpcmCr1eXup4LePXjugG1uTeZF86vcUsss6gni822cs2h1gHDnuYiVd65NtUE6G",
    "signer": "E9Jr9ZPqokJ3CHDyam7Z7v2411wWMUcmpFGNzGncnEQB",
@@ -101,5 +136,5 @@
    "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
   }
  ],
- "at": 1796429793
+ "at": 1796663527
 }

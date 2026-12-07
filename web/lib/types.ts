@@ -46,5 +46,5 @@ export interface Trade { sig: string; signer: string; time: number; usdc: number
 export interface Proof {
   bets: number; settled: number; committers: number; committersOutside: number;
   swapSigners: number; swapSignersOutside: number; trades: number; tradesOutside: number;
-  volumeUsdc: number; feesUsdc: number; committedUsdc: number; teamWallets: string[]; recent: Trade[]; at: number;
+  volumeUsdc: number; feesUsdc: number; committedUsdc: number; teamWallets: string[]; outside?: { wallet: string; staked: number; trades: number; traded: number; last: number }[]; recent: Trade[]; at: number;
 }

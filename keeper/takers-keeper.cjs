@@ -89,6 +89,16 @@ async function catalogue(only) {
   return created;
 }
 
+/** A full chain read every 10 minutes, written to proof/snapshot.json and published to the gist the hosted /stats page serves from. */
+let lastPublish = 0;
+async function publish() {
+  if (Date.now() - lastPublish < 600000) return; lastPublish = Date.now();
+  const p = await board.proof(); const f = require('path').join(__dirname, '..', 'proof', 'snapshot.json');
+  require('fs').writeFileSync(f, JSON.stringify(p, null, 1));
+  if (process.env.SNAPSHOT_GIST) await sh('gh', ['gist', 'edit', process.env.SNAPSHOT_GIST, '-f', 'snapshot.json', f]);
+  log('published snapshot', p.at, 'bets', p.bets, 'outside stakers', p.committersOutside, 'outside traders', p.swapSignersOutside);
+}
+
 async function main() {
   const [cmd, ...a] = process.argv.slice(2);
   if (cmd === 'team') { // team add <wallet...>: wallets used for QA or testing never count as outside traction
@@ -99,11 +109,13 @@ async function main() {
   if (cmd === 'ingest') return ingest();
   if (cmd === 'catalogue') return catalogue(a);
   if (cmd === 'rule') return log(JSON.stringify(await K.rule(a[0], a[1], a.slice(2).join(' '))));
+  if (cmd === 'publish') { lastPublish = 0; return publish(); }
   if (cmd === 'proof') { const p = await board.proof(); require('fs').writeFileSync(require('path').join(__dirname, '..', 'proof', 'snapshot.json'), JSON.stringify(p, null, 1)); return log(JSON.stringify(p, null, 1)); }
   if (cmd === 'run') {
     let lastIngest = 0;
     for (;;) {
       try { await K.tick(log); if (Date.now() - lastIngest > 60000) { lastIngest = Date.now(); await ingest(); } } catch (e) { log('loop error', e.message); }
+      try { await publish(); } catch (e) { log('publish error', e.message); }
       await core.sleep(30000);
     }
   }

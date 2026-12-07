@@ -33,9 +33,9 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
     <main className="page">
       <div className="board-head">
         <div>
-          <span className="kicker">Arguments from X, settled on Solana</span>
+          <span className="kicker">Two-party escrow on Solana, settled by a named source</span>
           <h1 className="h1">Put your money where your <em>mouth</em> is</h1>
-          <p className="lede">Someone replies &ldquo;bet?&rdquo; under an argument. Takers turns it into a funded bet with odds both sides can see, and anyone can take a side until the source settles it.</p>
+          <p className="lede">Two people stake on one claim and Takers escrows both sides on Solana. The pot becomes a market anyone can trade, and the source reading that settles it is written into the resolve transaction.</p>
         </div>
         <Link href="/new" className="btn signal">Start a bet</Link>
       </div>
@@ -85,13 +85,13 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
           <div className="panel quiet">
             <h3>How a reply becomes a bet</h3>
             <ol className="howto">
-              <li><span>Someone replies <b>bet?</b> to a claim on X and tags <b>{BOT_HANDLE}</b>.</span></li>
+              <li><span>A claim from X, pasted into the app or answered with <b>bet?</b> and a tag of <b>{BOT_HANDLE}</b>, becomes a bet.</span></li>
               <li><span>Takers reads the claim, names the source that settles it (the Coinbase price checked against Pyth, the ESPN final score, or the two people) and opens a pot on Solana.</span></li>
-              <li><span>Each side stakes on its outcome. Stakes set the odds; half the pot becomes a market anyone can trade.</span></li>
+              <li><span>Two wallets stake, one on each side. Stakes set the odds, are escrowed in a Bet Vault, and half the pot becomes a market anyone can trade.</span></li>
               <li><span>The source reading lands on chain in the resolve transaction and winners claim the pot.</span></li>
             </ol>
           </div>
-          <Link className="btn ghost block" href="/proof">See the traction on chain</Link>
+          <Link className="btn ghost block" href="/stats">See the outside wallets on chain</Link>
         </aside>
       </div>
     </main>

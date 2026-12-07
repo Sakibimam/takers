@@ -1,15 +1,17 @@
 # Takers
 
-Two people, one claim, a number. Takers turns an argument into a funded, odds-set bet on Solana that anyone can take a side on until it settles, with the settlement source and the reading written into the resolution transaction.
+Two people, one claim, a number. Both stake into a Bet Vault escrow on Solana. The vault launches a pm-AMM market that anyone can trade, and the source, the reading and the candle time that settle the claim are written into the resolve transaction.
 
 Live on devnet: https://takers-chi.vercel.app
 
 ## What you can do on the live app
 
-- **The board.** Every bet is the argument itself: the quoted X post, the two handles facing each other, a bar split at the current odds, the pot and the time left. Odds are read from the pm-AMM pool on Solana and carry the time of the read.
-- **Take a side.** Open a bet and buy or sell YES or NO against the pool with the built-in burner wallet (mUSDC comes from the pm-AMM faucet in the app) or with Phantom or Solflare on devnet. Every wallet needs a little devnet SOL for fees: the burner panel shows its address, and https://faucet.solana.com sends devnet SOL to it. The slippage guard comes from the program's own simulated answer, so a swap lands even on a market nobody has touched for minutes.
+- **Open the app and trade in under a minute.** The built-in burner wallet is funded on first open with 50 mUSDC and 0.012 SOL by a devnet sponsor, with no external faucet. A buy lands on the pm-AMM program and the bar moves.
+- **Start a bet without X.** Paste a claim at `/new`. Takers names the settlement source and prices the odds, the sponsor signs the create, your burner stakes YES and a second burner stakes NO, and the market opens when stakes close. The same bet opens from X with a reply of `bet?` and a tag of the bot handle.
+- **The board.** Every bet is the argument itself: the quoted X post, the two sides facing each other, a bar split at the current odds, the pot and the time left. Odds are read from the pm-AMM pool on Solana and carry the time of the read.
+- **Take a side.** Open a bet and buy or sell YES or NO against the pool with the burner wallet or with Phantom or Solflare on devnet. The slippage guard comes from the program's own simulated answer, so a swap lands even on a market nobody has touched for minutes.
 - **Read the settlement.** A settled bet shows the reading that decided it, the source, the candle time and the resolution transaction. Price claims settle on the opening price of the first one-minute Coinbase candle at or after the deadline, cross-checked against the Pyth price account on Solana. NFL claims settle on the ESPN final score. Free-text claims settle by a concession signed by the losing side or a named arbiter, and a bet nobody resolves is voided by any stranger after the grace window so every stake comes back.
-- **Check the traction.** `/proof` counts bets, committing wallets, swap signers, trades, mUSDC volume and fees straight from chain, with the list of team wallets removed.
+- **Check the traction.** `/stats` lists every outside wallet with its stake and trades, straight from chain and refreshed every 10 minutes by the keeper, with every team wallet, the keeper and the sponsor removed. `/proof` shows the same counts with the latest trades.
 
 ## Evidence on devnet
 
@@ -32,7 +34,7 @@ On a market left untouched for 160 seconds the snapshot formula quoted 7,453,961
 
 ```bash
 pnpm install
-cp .env.example .env.local      # KEEPER_KEYPAIR=<path to a keypair json>
+cp .env.example .env.local      # KEEPER_KEYPAIR=<path to a keypair json>, SPONSOR_SECRET_B64 for visitor funding
 pnpm test                       # parser tests against the six real posts
 pnpm e2e                        # chain re-verification plus a guarded swap
 E2E_LIVE=1 pnpm e2e             # fresh vault: commit, launch, trade, idle swap, resolve at the deadline, claim
@@ -52,7 +54,7 @@ pnpm --dir web dev                                 # the app on http://localhost
 | `lib/board.cjs` | read model for the app and the traction numbers |
 | `keeper/parse.cjs` | the `bet?` grammar and claim classifier |
 | `scripts/takers-e2e.cjs` | devnet proof with must-fail checks |
-| `web/` | the app: board, bet page, proof, Solana Action, OG card |
+| `web/` | the app: board, bet page, start a bet, stats, proof, funding route, Solana Action, OG card |
 
 ## Why pm-AMM
 

@@ -38,6 +38,9 @@ export function lib(name: "board" | "keeper" | "core"): any {
 /** True when this server can sponsor gas for visitor wallets: a devnet sponsor secret in the env, or the keeper key. */
 export function hasSponsorKey() { return !!process.env.SPONSOR_SECRET_B64 || hasKeeperKey(); }
 
+/** True when this server can open a visitor bet: the keeper key, or the sponsor key plus the keeper public key as resolver. */
+export function canCreate() { return hasKeeperKey() || (!!process.env.SPONSOR_SECRET_B64 && !!process.env.KEEPER_PUBKEY); }
+
 /** True when this server holds the keeper's signing key (local keeper host); a public deploy reads and relays only. */
 export function hasKeeperKey() {
   lib("core");
@@ -153,7 +156,7 @@ async function withGpaFallback<T>(primary: () => Promise<T>, fallback: () => Pro
   }
 }
 
-const known = { addrs: new Set<string>(), seen: new Set<string>(), newest: undefined as string | undefined };
+const known = { addrs: new Set<string>(), seen: new Set<string>(), newest: new Map<string, string>() };
 /**
  * Every Takers bet without getProgramAccounts: walk the keeper's signatures, keep the create transactions
  * (their Memo carries {"v":1,"tw":...} and no "res"), and take the program-owned accounts they wrote.
@@ -161,15 +164,21 @@ const known = { addrs: new Set<string>(), seen: new Set<string>(), newest: undef
 async function listBetsViaSigs(): Promise<Bet[]> {
   const board = lib("board"), core = lib("core");
   const conn = core.connection();
-  const keeper = board.keeperPk();
+  // Visitor bets carry a zero-lamport transfer to the keeper, so one walk of the keeper signatures finds them too.
+  const authorities = [board.keeperPk()];
   const program = core.PROGRAM.toBase58(), memo = core.MEMO.toBase58();
   const fresh: { signature: string; err: unknown }[] = [];
-  let before: string | undefined;
-  for (let i = 0; i < 5; i++) {
-    const page = await core.retry("sigs", () => conn.getSignaturesForAddress(keeper, { before, until: known.newest, limit: 1000 }, "confirmed"));
-    fresh.push(...page);
-    if (page.length < 1000) break;
-    before = page[page.length - 1].signature;
+  for (const auth of authorities) {
+    const key = auth.toBase58(), got: { signature: string; err: unknown }[] = [];
+    let before: string | undefined;
+    for (let i = 0; i < 5; i++) {
+      const page = await core.retry("sigs", () => conn.getSignaturesForAddress(auth, { before, until: known.newest.get(key), limit: 1000 }, "confirmed"));
+      got.push(...page);
+      if (page.length < 1000) break;
+      before = page[page.length - 1].signature;
+    }
+    if (got.length) known.newest.set(key, got[0].signature);
+    fresh.push(...got);
   }
   for (const s of fresh) {
     if (s.err || known.seen.has(s.signature)) continue;
@@ -186,7 +195,6 @@ async function listBetsViaSigs(): Promise<Bet[]> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     infos.forEach((inf: any, i: number) => { if (inf && inf.owner.toBase58() === program) known.addrs.add(cands[i].toBase58()); });
   }
-  if (fresh.length) known.newest = fresh[0].signature;
   const out: Bet[] = [];
   const hidden: Set<string> = board.hiddenVaults ? board.hiddenVaults() : new Set();
   for (const a of known.addrs) {
@@ -231,7 +239,7 @@ async function proofViaSigs(): Promise<Proof> {
     swapSigners: signers.size, swapSignersOutside: [...signers].filter(outside).length,
     trades: trades.length, tradesOutside: trades.filter((t) => outside(t.signer)).length,
     volumeUsdc: volume, feesUsdc: volume * 0.02, committedUsdc: [...committers.values()].reduce((a, v) => a + v, 0),
-    teamWallets: [...team], recent: trades.sort((a, b) => b.time - a.time).slice(0, 20), at: Math.floor(Date.now() / 1000),
+    teamWallets: [...team], outside: board.outsideList(committers, trades, outside), recent: trades.sort((a, b) => b.time - a.time).slice(0, 20), at: Math.floor(Date.now() / 1000),
   };
 }
 
@@ -247,6 +255,18 @@ const proofLive = () => cached<Proof>("proof", 60_000, () => {
 /** The last full read, committed with the deploy: shown with its own read time while a cold instance does a fresh one. */
 function proofSnapshot(): Proof | null {
   try { return JSON.parse(fs.readFileSync(path.join(ROOT, "proof", "snapshot.json"), "utf8")) as Proof; } catch { return null; }
+}
+const SNAPSHOT_URL = process.env.SNAPSHOT_URL || "https://gist.githubusercontent.com/Sakibimam/696f6a889643bb0dbcc6e62bbb02901b/raw/snapshot.json";
+/** The keeper publishes a full read every 10 minutes; the stats page serves it while it is under 15 minutes old and reads chain itself otherwise. */
+export async function statsFresh(): Promise<Proof & { via: "keeper" | "chain" }> {
+  try {
+    const r = await fetch(SNAPSHOT_URL + "?t=" + Math.floor(Date.now() / 60000), { signal: AbortSignal.timeout(4000), cache: "no-store" });
+    if (r.ok) {
+      const snap = (await r.json()) as Proof;
+      if (snap.at && Date.now() / 1000 - snap.at < 900) return { ...snap, via: "keeper" };
+    }
+  } catch { /* fall through to a chain read */ }
+  return { ...(await proofLive()), via: "chain" };
 }
 export const proof = async (): Promise<Proof> => {
   try { return await proofLive(); } catch (e) { const snap = proofSnapshot(); if (snap) return snap; throw e; }
