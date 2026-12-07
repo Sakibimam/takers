@@ -259,14 +259,20 @@ function proofSnapshot(): Proof | null {
 const SNAPSHOT_URL = process.env.SNAPSHOT_URL || "https://gist.githubusercontent.com/Sakibimam/696f6a889643bb0dbcc6e62bbb02901b/raw/snapshot.json";
 /** The keeper publishes a full read every 10 minutes; the stats page serves it while it is under 15 minutes old and reads chain itself otherwise. */
 export async function statsFresh(): Promise<Proof & { via: "keeper" | "chain" }> {
+  let stale: Proof | null = null;
   try {
     const r = await fetch(SNAPSHOT_URL + "?t=" + Math.floor(Date.now() / 60000), { signal: AbortSignal.timeout(4000), cache: "no-store" });
     if (r.ok) {
       const snap = (await r.json()) as Proof;
       if (snap.at && Date.now() / 1000 - snap.at < 900) return { ...snap, via: "keeper" };
+      stale = snap;
     }
   } catch { /* fall through to a chain read */ }
-  return { ...(await proofLive()), via: "chain" };
+  try { return { ...(await proofLive()), via: "chain" }; } catch (e) {
+    // The chain read is still warming: the last keeper read is served with its own age on the page.
+    if (stale) return { ...stale, via: "keeper" };
+    throw e;
+  }
 }
 export const proof = async (): Promise<Proof> => {
   try { return await proofLive(); } catch (e) { const snap = proofSnapshot(); if (snap) return snap; throw e; }
