@@ -21,6 +21,8 @@ Program `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`, mock USDC `3WQ8hCqTNwjrh
 |---|---|---|
 | `DShGUpQY7PuMqSyD2Hfd8y6Zf9axQsKzgYuLBn33ybRV` SOL above 57.15 in 8 min | deadline candle | opening price 57.34 at the 23:41 UTC candle written into the resolve Memo, YES paid, loser paid 0, vaults drained to under 0.0001 mUSDC |
 | `9vt4dVjR8k2cY8nfYn612gb5nT6vaxv8N4SPvYaN7CU1` SOL above 55.44 | deadline candle | opening price 56.42 at the 22:59 UTC candle, YES paid |
+| `A769xQ4V` Bills beat Patriots | ESPN final | final NE 26 - BUF 24 from ESPN event 401873105 written into the resolve Memo, NO paid |
+| `GuLGN2cA` Eagles beat Cardinals | ESPN final | final ARI 39 - PHI 38 from ESPN event 401873104 written into the resolve Memo, NO paid |
 
 A free-text claim settled by a concession whose signature verifies offline from the Memo, and a bet voided by a stranger with every stake refunded, are re-verified from chain on every e2e run.
 
