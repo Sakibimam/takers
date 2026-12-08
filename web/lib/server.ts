@@ -131,7 +131,7 @@ const listAll = () => cached<Bet[]>("list", 60_000, async () => {
     if (!e || e.at < now) store.set(k, { ...e, at: now, val: { ...b, readAt: now } });
   }
   return bets;
-}, 9_000);
+}, 20_000);
 
 /**
  * The board: the cached list for which bets exist, then each card's price, stakes and phase from its own

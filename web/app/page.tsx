@@ -42,6 +42,7 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Link href="/new" className="btn signal">Start a bet</Link>
+          {by.opening.length && active !== "opening" ? <Link href="/?tab=opening" className="btn ghost">Take an open seat</Link> : null}
           {latest ? <Link href="/?tab=settled" className="btn ghost">See settlement proof</Link> : null}
         </div>
       </div>

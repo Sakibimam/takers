@@ -1,5 +1,6 @@
-import { simulateSwapOutput } from "@/lib/simulate";
+// server first: it loads the uuid shim before anything pulls in web3.js
 import { getBet, lib, rootRequire } from "@/lib/server";
+import { simulateSwapOutput } from "@/lib/simulate";
 import { corners, headline, pct, sideLabel, usd } from "@/lib/format";
 import type { Bet } from "@/lib/types";
 
