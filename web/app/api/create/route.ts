@@ -3,7 +3,7 @@ import { errMsg, ipOf, json, limited } from "@/lib/ratelimit";
 export const dynamic = "force-dynamic";
 const H = /^@?\w{1,15}$/;
 export async function POST(req: Request) {
-  if (!canCreate()) return json({ error: "This host reads bets and relays trades. New bets open on the Takers app at takers-chi.vercel.app/new.", code: "no-keeper" }, 503);
+  if (!canCreate()) return json({ error: "This host reads bets and relays trades. New bets open on the Takers app at takersbet.vercel.app/new.", code: "no-keeper" }, 503);
   const b = await req.json().catch(() => null);
   if (!b) return json({ error: "bad body" }, 400);
   const now = Math.floor(Date.now() / 1000);

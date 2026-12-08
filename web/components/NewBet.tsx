@@ -133,7 +133,7 @@ export default function NewBet({ tw }: { tw?: string }) {
             <div><dt>Pot, staked by two burners</dt><dd>20 mUSDC</dd></div>
           </dl>
           {canCreate === false ? (
-            <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>This host previews terms. Bets open on the Takers app at takers-chi.vercel.app/new.</p>
+            <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>This host previews terms. Bets open on the Takers app at takersbet.vercel.app/new.</p>
           ) : (
             <>
               <button className="btn signal block" disabled={busy !== "" || qb < 1 || qb > 64 || canCreate === null || w.status !== "ready"} onClick={create}>{busy === "create" ? (step || "Opening the bet on Solana") : "Open this bet and stake both sides"}</button>

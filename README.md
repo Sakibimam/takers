@@ -2,7 +2,7 @@
 
 Two people, one claim, a number. Both stake into a Bet Vault escrow on Solana. The vault launches a pm-AMM market that anyone can trade, and the source, the reading and the candle time that settle the claim are written into the resolve transaction.
 
-Live on devnet: https://takers-chi.vercel.app
+Live on devnet: https://takersbet.vercel.app
 
 ## What you can do on the live app
 
