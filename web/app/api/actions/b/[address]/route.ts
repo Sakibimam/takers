@@ -81,6 +81,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ address
       ixs.push(await client.ix.betCommit({ signer, betVault: new PublicKey(address), side, amount: raw }));
       message = `You backed ${side.toUpperCase()}, ${c[side]}, with ${amount} mUSDC.`;
     } else if (bet.phase === "live" && bet.market) {
+      if (lib("board").teamWallets().includes(body.account)) return out({ message: "Takers team wallets never trade a live bet." }, 403);
       const mk = new PublicKey(bet.market);
       const m = await client.fetchMarket(mk);
       const now = Math.floor(Date.now() / 1000);

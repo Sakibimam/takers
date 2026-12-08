@@ -72,6 +72,10 @@ async function catalogue(only) {
     T1: () => pyth('2128935088218153326', 'open', 'open', 'ETHBTC', 'above', null, '2027-06-04T20:00:00Z'),
     T2: () => pyth('2128924676000747911', 'open', 'open', 'ETHBTC', 'above', null, '2027-03-04T20:00:00Z'),
     T3: () => pyth('2128906804591833206', 'open', 'open', 'BTC', 'below', 20000, '2027-06-30T23:59:00Z'),
+    // Open seats: the house stakes one side at the model odds and leaves the other to whoever takes it before stakes close.
+    S1: async () => ({ ...(await pyth('0', 'open', 'open', 'BTC', 'above', 47000, '2026-12-22T20:00:00Z')), openSide: 'no', commitSecs: Date.parse('2026-12-14T20:00:00Z') / 1000 - nowS() }),
+    S2: async () => ({ ...(await pyth('0', 'open', 'open', 'ETH', 'above', 1450, '2026-12-22T20:00:00Z')), openSide: 'yes', commitSecs: Date.parse('2026-12-14T20:00:00Z') / 1000 - nowS() }),
+    S3: async () => ({ ...(await pyth('0', 'open', 'open', 'SOL', 'above', 60, '2026-12-23T20:00:00Z')), openSide: 'no', commitSecs: Date.parse('2026-12-14T20:00:00Z') / 1000 - nowS() }),
     T9: async () => {
       // two readings: the getProgramAccounts count in SPEC section 2 (6,936 at 20:23Z on 2026-12-04) and the live one now
       const c = await src.countMarkets(core.connection()); const prior = { count: 6936, ts: Date.parse('2026-12-04T20:23:00Z') / 1000 };
@@ -99,6 +103,20 @@ async function publish() {
   log('published snapshot', p.at, 'bets', p.bets, 'outside stakers', p.committersOutside, 'outside traders', p.swapSignersOutside);
 }
 
+/** One market-maker pass: every live pool back to its source model. The list of bets is re-read every 5 minutes, the pools every pass. */
+let known = { at: 0, bets: [] };
+async function repricePass() {
+  if (Date.now() - known.at > 300000) known = { at: Date.now(), bets: await core.retry('list', () => board.listBets()) };
+  const now = nowS();
+  for (const b of known.bets) {
+    if (!b.market || now >= b.endTs || b.settled || b.voided) continue;
+    try {
+      const r = await K.reprice({ ...b, phase: 'live' });
+      if (r) log('reprice', b.address, b.name, r.from, '->', r.model, r.reading, r.side, r.usdc.toFixed(2), r.sig);
+    } catch (e) { log('reprice error', b.address, (e.message || String(e)).slice(0, 200)); }
+  }
+}
+
 async function main() {
   const [cmd, ...a] = process.argv.slice(2);
   if (cmd === 'team') { // team add <wallet...>: wallets used for QA or testing never count as outside traction
@@ -106,6 +124,7 @@ async function main() {
     const next = [...new Set(cur.concat(a.slice(1)))]; require('fs').writeFileSync(f, JSON.stringify(next, null, 1)); return log('team wallets', next.length);
   }
   if (cmd === 'tick') return K.tick(log);
+  if (cmd === 'reprice') return repricePass();
   if (cmd === 'ingest') return ingest();
   if (cmd === 'catalogue') return catalogue(a);
   if (cmd === 'rule') return log(JSON.stringify(await K.rule(a[0], a[1], a.slice(2).join(' '))));
@@ -113,6 +132,8 @@ async function main() {
   if (cmd === 'proof') { const p = await board.proof(); require('fs').writeFileSync(require('path').join(__dirname, '..', 'proof', 'snapshot.json'), JSON.stringify(p, null, 1)); return log(JSON.stringify(p, null, 1)); }
   if (cmd === 'run') {
     let lastIngest = 0;
+    // Its own loop: a slow ingest or publish must not leave a moved price on the board.
+    (async () => { for (;;) { try { await repricePass(); } catch (e) { log('reprice loop error', e.message); } await core.sleep(15000); } })();
     for (;;) {
       try { await K.tick(log); if (Date.now() - lastIngest > 60000) { lastIngest = Date.now(); await ingest(); } } catch (e) { log('loop error', e.message); }
       try { await publish(); } catch (e) { log('publish error', e.message); }

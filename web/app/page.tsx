@@ -2,7 +2,7 @@ import Link from "next/link";
 import BoardRow from "@/components/BoardRow";
 import Refresher from "@/components/Refresher";
 import { listBets, trail } from "@/lib/server";
-import { BOT_HANDLE, clock, pot, tab, usd } from "@/lib/format";
+import { clock, pot, tab, usd } from "@/lib/format";
 import type { Bet, TrailPoint } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,10 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
   for (const b of bets) by[tab(b)].push(b);
   const want = TABS.find((t) => t.id === sp.tab)?.id;
   const active = want ?? (by.live.length ? "live" : by.opening.length ? "opening" : by.settled.length ? "settled" : "live");
+  // Settled: bets that carry their proof first, newest result first.
+  by.settled.sort((a, b) => (b.resolution?.at ?? 0) - (a.resolution?.at ?? 0));
   const rows = by[active];
+  const latest = by.settled.find((b) => b.resolution);
   const trails = await Promise.all(
     rows.map((b) => (b.market && b.phase !== "opening" ? trail(b.market, b.endTs, b.priceBps, b.launchBps, b.createdAt).catch(() => null) : Promise.resolve(null))),
   );
@@ -37,7 +40,10 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
           <h1 className="h1">Put your money where your <em>mouth</em> is</h1>
           <p className="lede">Two people stake on one claim and Takers escrows both sides on Solana. The pot becomes a market anyone can trade, and the source reading that settles it is written into the resolve transaction.</p>
         </div>
-        <Link href="/new" className="btn signal">Start a bet</Link>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <Link href="/new" className="btn signal">Start a bet</Link>
+          {latest ? <Link href="/?tab=settled" className="btn ghost">See settlement proof</Link> : null}
+        </div>
       </div>
 
       <div className="board-grid">
@@ -83,9 +89,9 @@ export default async function Board({ searchParams }: { searchParams: Promise<{ 
             </dl>
           </div>
           <div className="panel quiet">
-            <h3>How a reply becomes a bet</h3>
+            <h3>How an argument becomes a bet</h3>
             <ol className="howto">
-              <li><span>A claim from X, pasted into the app or answered with <b>bet?</b> and a tag of <b>{BOT_HANDLE}</b>, becomes a bet.</span></li>
+              <li><span>Paste a claim, or a link to the X post that made it, at <Link className="link" href="/new">Start a bet</Link>.</span></li>
               <li><span>Takers reads the claim, names the source that settles it (the Coinbase price checked against Pyth, the ESPN final score, or the two people) and opens a pot on Solana.</span></li>
               <li><span>Two wallets stake, one on each side. Stakes set the odds, are escrowed in a Bet Vault, and half the pot becomes a market anyone can trade.</span></li>
               <li><span>The source reading lands on chain in the resolve transaction and winners claim the pot.</span></li>

@@ -9,7 +9,9 @@ import { useTakersWallet, sigB58 } from "./WalletProvider";
 import { corners, sideLabel, txUrl, usd } from "@/lib/format";
 import NeedsSol from "./NeedsSol";
 import type { Bet } from "@/lib/types";
+import TEAM from "../../proof/team-wallets.json";
 
+const TEAM_WALLETS = new Set<string>(TEAM);
 type Side = "yes" | "no";
 const SETTLE_TEXT: Record<Bet["src"], string> = {
   pyth: "The keeper takes the opening price of the first Coinbase 1-minute candle at or after the deadline, checks it against the Pyth feed on Solana, writes both readings into the resolve transaction and settles the pot.",
@@ -45,7 +47,19 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
   const up = (s: Side) => s.toUpperCase();
   const [side, setSide] = useState<Side>("yes");
   const [mode, setMode] = useState<"buy" | "sell">("buy");
-  const [amount, setAmount] = useState("10");
+  // Small by default: a vault pool is as deep as its pot, so a large first buy walks the price a long way.
+  const [amount, setAmount] = useState(bet.phase === "live" ? "2" : "10");
+  // "Take this side" links arrive as ?side=yes|no.
+  useEffect(() => {
+    const s = new URLSearchParams(window.location.search).get("side");
+    if (s !== "yes" && s !== "no") return;
+    setSide(s);
+    const other = s === "yes" ? bet.noTotal : bet.yesTotal, mine = s === "yes" ? bet.yesTotal : bet.noTotal;
+    const p = (s === "yes" ? bet.priceBps : 10000 - bet.priceBps) / 10000;
+    // An empty seat is pre-filled with the stake that matches the other side at the opening odds.
+    if (bet.phase === "opening" && mine === 0 && other > 0 && p > 0 && p < 1) setAmount(String(Math.max(1, Math.round((other * p / (1 - p)) * 100) / 100)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
   const [market, setMarket] = useState<MarketAccount | null>(null);
@@ -143,7 +157,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
         <span>{unit}</span>
       </div>
       <div className="quick">
-        {(unit === "mUSDC" ? [5, 10, 25, 100] : []).map((v) => <button key={v} onClick={() => setAmount(String(v))}>{v}</button>)}
+        {(unit === "mUSDC" ? [1, 2, 5, 10] : []).map((v) => <button key={v} onClick={() => setAmount(String(v))}>{v}</button>)}
         {max !== undefined && max > 0 ? <button onClick={() => setAmount(String(Math.floor(max * 1e6) / 1e6))}>max</button> : null}
       </div>
     </div>
@@ -175,7 +189,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
     const newYes = (bet.yesTotal + (side === "yes" ? amt : 0)) / (total + amt || 1);
     const payout = amt > 0 ? (amt / (sideTotal + amt)) * (total + amt) : 0;
     return (
-      <div className="panel">
+      <div className="panel" id="trade">
         <h3>Back a side</h3>
         {walletLine}
         {Picker}
@@ -210,12 +224,13 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
   if (bet.phase === "live") {
     const max = mode === "sell" ? held : bal;
     const voidRisk = bet.src === "judge" && bet.kind === "bet";
+    const isTeam = !!w.publicKey && TEAM_WALLETS.has(w.publicKey.toBase58());
     return (
-      <div className="panel">
+      <div className="panel" id="trade">
         <h3>Trade the argument</h3>
         {walletLine}
         <div className="seg thin" role="group" aria-label="Buy or sell" style={{ marginBottom: 8 }}>
-          <button aria-pressed={mode === "buy"} onClick={() => { setMode("buy"); setAmount("10"); }}>Buy</button>
+          <button aria-pressed={mode === "buy"} onClick={() => { setMode("buy"); setAmount("2"); }}>Buy</button>
           <button aria-pressed={mode === "sell"} onClick={() => { setMode("sell"); setAmount(held ? String(Math.floor(held * 100) / 100) : "0"); }}>Sell</button>
         </div>
         {Picker}
@@ -234,7 +249,8 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
                 <div><dt>Average price</dt><dd>{usd(quote.avg * 100, 1)}¢</dd></div>
               </>
             )}
-            <div><dt>YES odds after</dt><dd>{usd(quote.after * 100, 1)}%</dd></div>
+            <div><dt>YES pool price now</dt><dd>{usd(bet.priceBps / 100, 1)}%</dd></div>
+            <div><dt>YES price after your {mode}</dt><dd>{usd(quote.after * 100, 1)}%</dd></div>
             <div><dt>Fee 2%, half to the pot</dt><dd>{usd(quote.fee, 3)} mUSDC</dd></div>
             <div><dt>Slippage guard</dt><dd>1%</dd></div>
           </dl>
@@ -243,7 +259,7 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
           <div className="note warn">This bet settles by concession or a named arbiter. If nobody rules before the grace window ends the pot is voided: the two bettors get their stakes back and shares bought here pay nothing.</div>
         ) : null}
         <button className={"btn block " + (side === "yes" ? "signal" : "")}
-          disabled={!ready || !quote || amt <= 0 || amt > max + 1e-9 || !marketPk}
+          disabled={isTeam || !ready || !quote || amt <= 0 || amt > max + 1e-9 || !marketPk}
           onClick={() => {
             const raw = mode === "buy" ? Math.floor(amt * 1e6) : Number(BigInt(Math.floor(amt * 1e6)) > (side === "yes" ? pos!.yesRaw : pos!.noRaw) ? (side === "yes" ? pos!.yesRaw : pos!.noRaw) : BigInt(Math.floor(amt * 1e6)));
             const dir = mode === "buy" ? (side === "yes" ? "usdcToYes" : "usdcToNo") : side === "yes" ? "yesToUsdc" : "noToUsdc";
@@ -252,6 +268,8 @@ export default function TradePanel({ bet, onBet, onPrice }: { bet: Bet; onBet: (
           }}>
           {mode === "buy" ? `Buy ${name(side)}` : `Sell ${usd(amt)} ${up(side)} shares`}
         </button>
+        {isTeam ? <p className="err">This is a Takers team wallet. Team wallets never trade a live bet.</p> : null}
+        {bet.model ? <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>The house market maker trades the pool back to the source model, so the board tracks {bet.src === "espn" ? "ESPN" : "Coinbase"} and your shares keep the price you paid.</p> : null}
         {Status}
         {Position}
       </div>

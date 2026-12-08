@@ -36,6 +36,10 @@ export interface Bet {
   voidGraceSecs?: number;
   resolver?: string;
   resolution: Resolution | null;
+  /** What the settlement source says the YES odds are, while the bet is open; null when the claim has no priced source. */
+  model?: { bps: number; reading: string; at: number } | null;
+  /** Stakers per side from their position accounts; null when unknown or not a vault. */
+  holders?: Record<"yes" | "no", { wallet: string; usdc: number; who: "house" | "team" | "wallet" }[]> | null;
   /** ms epoch of the account read this record came from */
   readAt?: number;
 }

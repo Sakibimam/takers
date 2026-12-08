@@ -1,6 +1,6 @@
 # Takers
 
-**Promise:** Reply "bet?" under any argument on X and it becomes a funded, odds-set bet on Solana that strangers can take sides on until it settles.
+**Promise:** Paste any argument from X at `/new` and it becomes a funded, odds-set bet on Solana that strangers can take sides on until it settles.
 
 Name: chosen with the product-naming skill. Users' own words on X today: "take the bet", "any takers?", "put your money where your mouth is". Filter run (`filter.sh`, context "bet", 2026-12-04): Takers = 6 letters, no buzzword, no DefiLlama clash, 0 GitHub repos named like it with "bet". Runners-up: Pinky, Putup, Shake, Mouth. Handle `@takersbet` returned no profile via `social user takersbet` on 2026-12-04 (reserve it first thing).
 

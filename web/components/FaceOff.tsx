@@ -1,8 +1,8 @@
 import Avatar from "./Avatar";
-import { corners, outcomes, party, pct, type Mark, type Side } from "@/lib/format";
+import { corners, outcomes, party, pct, short, usd, type Mark, type Side } from "@/lib/format";
 import type { Bet } from "@/lib/types";
 
-/** A side nobody holds is drawn as what it wins on: the price level crossed up or down, or the team plate. */
+/** A side with no named person is drawn as what it wins on: the price level crossed up or down, or the team plate. */
 function Emblem({ mark, size, side }: { mark: Mark; size: number; side: Side }) {
   if (mark.kind === "tag") {
     return (
@@ -22,11 +22,37 @@ function Emblem({ mark, size, side }: { mark: Mark; size: number; side: Side }) 
   );
 }
 
-/** The product: two corners, one number, a bar split at the odds. A corner is a person when one took the side, otherwise the outcome itself. */
+/** Who holds a side, from the position accounts, and the button that takes it. */
+function Seat({ bet, side }: { bet: Bet; side: Side }) {
+  const staking = bet.phase === "opening";
+  const holders = bet.holders?.[side];
+  const total = side === "yes" ? bet.yesTotal : bet.noTotal;
+  const first = holders && [...holders].sort((a, b) => Number(a.who === "house") - Number(b.who === "house") || b.usdc - a.usdc)[0];
+  const name = !first ? null : first.who === "house" ? "Takers house" : first.who === "team" ? "Takers team" : short(first.wallet);
+  const text = bet.kind !== "bet" ? "Open market, any wallet"
+    : holders && !holders.length ? "Seat open"
+    : name ? `Held by ${name}${holders!.length > 1 ? ` +${holders!.length - 1}` : ""}, ${usd(total)} mUSDC`
+    : total > 0 ? `${usd(total)} mUSDC staked` : "Seat open";
+  const empty = staking && total === 0;
+  return (
+    <span className="seat">
+      <span className="held">{text}</span>
+      {bet.address && (staking || bet.phase === "live") ? (
+        <a className={"btn sm take" + (empty ? " signal" : " ghost")} href={`/b/${bet.address}?side=${side}#trade`}>
+          {empty ? "Take this side" : staking ? `Stake ${side.toUpperCase()}` : `Buy ${side.toUpperCase()}`}
+        </a>
+      ) : null}
+    </span>
+  );
+}
+
+/** The product: two corners, one number, a bar split at the odds. A corner is a named person when one took the side, otherwise the outcome itself. */
 export default function FaceOff({ bet, big = false }: { bet: Bet; big?: boolean }) {
   const c = corners(bet);
   const o = outcomes(bet);
-  const y = Math.min(99, Math.max(1, pct(bet.priceBps)));
+  // A decided bet has no odds left to quote: the bar goes to the winner.
+  const won: Side | null = bet.winningSide === 1 ? "yes" : bet.winningSide === 2 ? "no" : null;
+  const y = won ? (won === "yes" ? 100 : 0) : Math.min(99, Math.max(1, pct(bet.priceBps)));
   const avatarFor = (h: string | null) => (bet.parent && h && h.replace(/^@/, "").toLowerCase() === bet.parent.author.toLowerCase() ? bet.parent.avatar : null);
   const size = big ? 64 : 36;
   const people = !!(party(bet.yes) || party(bet.no));
@@ -37,9 +63,9 @@ export default function FaceOff({ bet, big = false }: { bet: Bet; big?: boolean 
       <div className={"corner " + s}>
         {who ? <Avatar handle={who} src={avatarFor(who)} size={size} side={s} /> : <Emblem mark={o[s].mark} size={size} side={s} />}
         <div className="name">
-          <span className="odds">{odds}<small>%</small></span>
+          <span className="odds">{won ? (won === s ? "WON" : "LOST") : <>{odds}<small>%</small></>}</span>
           <span className={who ? "handle" : "handle outcome"} title={c[s]}>{c[s]}</span>
-          <span className="says">{who ? `${S} · ${o[s].title}` : bet[s] === "open" ? `${S} · open seat` : `${S} · ${o[s].tag}`}</span>
+          <span className="says">{who ? `${S} · ${o[s].title}` : `${S} · ${o[s].tag}`}</span>
         </div>
       </div>
     );
@@ -51,10 +77,16 @@ export default function FaceOff({ bet, big = false }: { bet: Bet; big?: boolean 
         <div className="vs" aria-hidden="true">{people ? "VS" : "OR"}</div>
         {corner("no", 100 - y)}
       </div>
-      <div className="bar" role="img" aria-label={`YES, ${c.yes}, ${y} percent. NO, ${c.no}, ${100 - y} percent.`}>
+      <div className="bar" role="img" aria-label={won ? `${won.toUpperCase()} won, ${c[won]}.` : `YES, ${c.yes}, ${y} percent. NO, ${c.no}, ${100 - y} percent.`}>
         <div className="y" style={{ width: `${y}%` }} />
         <div className="seam" />
       </div>
+      {won ? null : (
+        <div className="seats">
+          <Seat bet={bet} side="yes" />
+          <Seat bet={bet} side="no" />
+        </div>
+      )}
     </div>
   );
 }

@@ -81,15 +81,36 @@ async function readBet(address: string): Promise<Bet | null> {
     const now = Math.floor(Date.now() / 1000);
     if (m.resolved && !prev.resolution) invalidate();
     return stamp({
-      ...prev, priceBps: Math.round(core.priceOf(m, now) * 10000),
+      ...prev, priceBps: Math.round(core.priceOf(m) * 10000),
       phase: m.resolved ? "settled" : now >= core.toNum(m.endTs) ? "ended" : "live",
       settled: !!m.resolved, winningSide: m.resolved ? m.winningSide : 0,
     });
   }
 }
 
+const repriced = new Map<string, number>();
+/**
+ * Backup market maker on the hosted app: the keeper holds every pool within 3 points of its model, so a live bet read
+ * more than 4 points away means the keeper is behind, and the devnet sponsor swaps it back after the response.
+ */
+function holdPrice(b: Bet | null) {
+  if (!process.env.SPONSOR_SECRET_B64 || !b || b.phase !== "live" || !b.model || Math.abs(b.priceBps - b.model.bps) <= 400) return;
+  if (Date.now() - (repriced.get(b.address) ?? 0) < 45_000) return;
+  repriced.set(b.address, Date.now());
+  try {
+    after(async () => {
+      const k = lib("keeper");
+      await k.reprice(b, k.sponsor(), 400).then((r: unknown) => { if (r) invalidate(b.address); }).catch((e: Error) => console.error("reprice", b.address, e.message));
+    });
+  } catch { /* outside a request */ }
+}
+
 /** One bet, at most 4 s old when the RPC answers. */
-export const getBet = (address: string) => cached<Bet | null>("bet:" + address, 4_000, () => readBet(address), 8_000);
+export const getBet = async (address: string) => {
+  const b = await cached<Bet | null>("bet:" + address, 4_000, () => readBet(address), 8_000);
+  holdPrice(b);
+  return b;
+};
 
 /** Read past the cache, right after a transaction. */
 export async function freshBet(address: string): Promise<Bet | null> {
@@ -128,6 +149,7 @@ export async function listBets(): Promise<Bet[]> {
     }
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
+  out.forEach(holdPrice);
   return out;
 }
 

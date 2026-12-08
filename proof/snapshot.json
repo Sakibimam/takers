@@ -1,15 +1,15 @@
 {
  "bets": 12,
- "settled": 4,
+ "settled": 5,
  "committers": 6,
  "committersOutside": 0,
  "swapSigners": 4,
  "swapSignersOutside": 0,
- "trades": 15,
+ "trades": 17,
  "tradesOutside": 0,
- "volumeUsdc": 68,
- "feesUsdc": 1.36,
- "committedUsdc": 260.999999,
+ "volumeUsdc": 78,
+ "feesUsdc": 1.56,
+ "committedUsdc": 262.999999,
  "teamWallets": [
   "4Xhu4P65j93cVQhWw7Cxwaa9GaZ3uN1hu9Nv25BKeNQ8",
   "3R3Zu9rnN1yRCumxPARU6H67EESnzjrMo3i2P2p1uiyo",
@@ -25,6 +25,22 @@
  ],
  "outside": [],
  "recent": [
+  {
+   "sig": "3PvKV7Dap8cnQVt66b8rFw8PdEccuag9YYfFFF6zY5Gni8iwyoGAnnGCUDhUxhavv85d6kRQkKEd4cxZKLQagwEx",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796708222,
+   "usdc": 5,
+   "buy": true,
+   "market": "F4pCvmkgAwDgRVqw5FrgXemykJ3CakX31fkFtqKAEmho"
+  },
+  {
+   "sig": "64HSBJxrmPV2V4tjbSEgLAFVhGyTnnjByVLPM9kq1ftqsUY4NqUvHgnAxdyPUuzpNeG8PNm8BG8f24uLJma6MK5",
+   "signer": "7rwxxeabz44aAKtr66mMHb7VcxsfzYv81hZwT2QscdQR",
+   "time": 1796707138,
+   "usdc": 5,
+   "buy": true,
+   "market": "F4pCvmkgAwDgRVqw5FrgXemykJ3CakX31fkFtqKAEmho"
+  },
   {
    "sig": "3RZcCJ8GzvvbhaWv6irmL1M7vnWkoQQa4vX1hJqGSJJzNtfvwRKBeNryM9DTviUQiFQq3rjYaZsGqefKU2ZWYTzB",
    "signer": "8cSUq5CuBAXVGtpzvHUjKDHsEHf7nHpbnVLYbV4ixrBB",
@@ -146,5 +162,5 @@
    "market": "5pv2Cjd9HodwUfroUUab6D8415C7ScoSFKHrRMJgHNmH"
   }
  ],
- "at": 1796665944
+ "at": 1796708242
 }

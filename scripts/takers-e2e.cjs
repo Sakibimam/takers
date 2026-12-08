@@ -181,6 +181,18 @@ async function main() {
   assert(bets.every((b) => [b.yes, b.no, b.judge].every((h) => !h || board.PARTY_ALLOW.has(String(h).toLowerCase()))), 'every party on the board is an owner account or an open seat (no third-party X user)');
   assert((await board.getBet('8p1TuHqwNFiJXefiqiCDwyRnr7A2P9wpwwt6J78gZCPu')) === null, 'a hidden vault answers null on direct lookup');
   await verifyRecorded(files);
+  let priced = 0;
+  for (const b of bets.filter((x) => x.phase === 'live')) {
+    const mdl = await src.model(b); if (!mdl) continue; priced++;
+    const pool = Math.round(core.priceOf(await K.client.fetchMarket(new PublicKey(b.market))) * 10000);
+    assert(Math.abs(pool - mdl.bps) <= 500, 'pool ' + pool + ' bps within 500 of the source model ' + mdl.bps + ' (' + mdl.reading + '): ' + b.name);
+  }
+  assert(priced > 0, priced + ' live priced bets checked against their source');
+  const settled = bets.filter((b) => b.settled);
+  assert(settled.length > 0 && settled.every((b) => b.resolution && b.resolution.sig && b.resolution.url), 'all ' + settled.length + ' settled bets carry a source URL and a resolve transaction');
+  for (const b of bets.filter((x) => x.kind === 'bet' && (x.phase === 'live' || x.phase === 'opening'))) {
+    assert(b.holders && ['yes', 'no'].every((s) => Math.abs(b.holders[s].reduce((a, h) => a + h.usdc, 0) - b[s + 'Total']) < 0.01), 'seat holders add up to the staked totals: ' + b.name);
+  }
   const liveMarket = bets.find((b) => b.market && b.phase === 'live' && b.endTs > Date.now() / 1000 + 600);
   assert(!!liveMarket, 'a live market exists for the simulation check');
   await simSwapCheck(liveMarket.market, carol);

@@ -7,10 +7,10 @@ Live on devnet: https://takers-chi.vercel.app
 ## What you can do on the live app
 
 - **Open the app and trade in under a minute.** The built-in burner wallet is funded on first open with 30 mUSDC and 0.012 SOL by a devnet sponsor, with no external faucet. A buy lands on the pm-AMM program and the bar moves.
-- **Start a bet without X.** Paste a claim at `/new`. Takers names the settlement source and prices the odds, the sponsor signs the create, your burner stakes YES and a second burner stakes NO, and the market opens when stakes close. The same bet opens from X with a reply of `bet?` and a tag of the bot handle.
-- **The board.** Every bet is the argument itself: the quoted X post, the two sides facing each other, a bar split at the current odds, the pot and the time left. Odds are read from the pm-AMM pool on Solana and carry the time of the read.
+- **Start a bet without X.** Paste a claim at `/new`. Takers names the settlement source and prices the odds, the sponsor signs the create, your burner stakes YES and a second burner stakes NO, and the market opens when stakes close.- **The board.** Every bet is the argument itself: the quoted X post, the two sides facing each other, a bar split at the current odds, the pot and the time left. Odds are read from the pm-AMM pool on Solana, with the time of the read and the source model beside them. A house market maker swaps each live pool back to its model (Coinbase spot and 30-day volatility for price claims, ESPN odds and win probability for games) whenever it drifts more than 3 points. Each side names who holds it, from the position accounts.
+- **Take an open seat.** In a bet still taking stakes, "Take this side" pre-fills the stake that matches the other side at the opening odds. One signature puts your wallet on the card.
 - **Take a side.** Open a bet and buy or sell YES or NO against the pool with the burner wallet or with Phantom or Solflare on devnet. The slippage guard comes from the program's own simulated answer, so a swap lands even on a market nobody has touched for minutes.
-- **Read the settlement.** A settled bet shows the reading that decided it, the source, the candle time and the resolution transaction. Price claims settle on the opening price of the first one-minute Coinbase candle at or after the deadline, cross-checked against the Pyth price account on Solana. NFL claims settle on the ESPN final score. Free-text claims settle by a concession signed by the losing side or a named arbiter, and a bet nobody resolves is voided by any stranger after the grace window so every stake comes back.
+- **Read the settlement.** Every card on the Settled tab links the source reading and the resolve transaction. A settled bet shows the reading that decided it, the source, the candle time and the resolution transaction. Price claims settle on the opening price of the first one-minute Coinbase candle at or after the deadline, cross-checked against the Pyth price account on Solana. NFL claims settle on the ESPN final score. Free-text claims settle by a concession signed by the losing side or a named arbiter, and a bet nobody resolves is voided by any stranger after the grace window so every stake comes back.
 - **Check the traction.** `/stats` lists every outside wallet with its stake and trades, straight from chain and refreshed every 10 minutes by the keeper, with every team wallet, the keeper and the sponsor removed. `/proof` shows the same counts with the latest trades.
 
 ## Evidence on devnet
@@ -39,6 +39,7 @@ pnpm install
 cp .env.example .env.local      # KEEPER_KEYPAIR=<path to a keypair json>, SPONSOR_SECRET_B64 for visitor funding
 pnpm test                       # parser tests against the six real posts
 pnpm e2e                        # chain re-verification plus a guarded swap
+pnpm price-check                # every live pool against its source model
 E2E_LIVE=1 pnpm e2e             # fresh vault: commit, launch, trade, idle swap, resolve at the deadline, claim
 node keeper/takers-keeper.cjs catalogue T1 T5 T6   # open bets from live readings
 node keeper/takers-keeper.cjs run                  # launch, resolve, settle, void
@@ -54,7 +55,7 @@ pnpm --dir web dev                                 # the app on http://localhost
 | `lib/keeper.cjs` | seed odds, create, launch, deadline reading, resolve, settle, void, concession check |
 | `lib/simulate.cjs` | simulated swap output and the guarded swap |
 | `lib/board.cjs` | read model for the app and the traction numbers |
-| `keeper/parse.cjs` | the `bet?` grammar and claim classifier |
+| `keeper/parse.cjs` | claim classifier and the stake, odds and deadline grammar |
 | `scripts/takers-e2e.cjs` | devnet proof with must-fail checks |
 | `web/` | the app: board, bet page, start a bet, stats, proof, funding route, Solana Action, OG card |
 

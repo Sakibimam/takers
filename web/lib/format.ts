@@ -53,9 +53,6 @@ export function pot(b: Bet) {
   return b.kind === "bet" ? b.yesTotal + b.noTotal : 0;
 }
 
-/** The X account that opens bets from a "bet?" reply. */
-export const BOT_HANDLE = "@" + (process.env.NEXT_PUBLIC_BOT_HANDLE || "Sakibimam").replace(/^@/, "");
-
 export type Side = "yes" | "no";
 /** What a face shows when no person holds the side: a price level crossed up or down, or a short tag (team, YES, NO). */
 export type Mark = { kind: "level"; dir: "up" | "down" } | { kind: "tag"; text: string };
@@ -113,6 +110,27 @@ export function headline(b: Bet) {
   const y = Math.min(99, Math.max(1, pct(b.priceBps)));
   const a = party(b.yes), z = party(b.no);
   return a && z ? `${a} vs ${z}: ${b.name}` : `${b.name} ${y}% YES`;
+}
+
+/** The one price line under every unsettled bet: where the number comes from, when it was read, and what the source says. */
+export function priceLine(b: Bet, at = b.readAt) {
+  const from = b.market ? "Pool price" : b.yesTotal > 0 && b.noTotal > 0 ? "Odds from the stakes" : "Opening odds";
+  const read = at ? ` read ${clock(at)}` : "";
+  const model = b.model ? `. Source model ${(b.model.bps / 100).toFixed(1)}% YES from ${b.model.reading}` : "";
+  return `${from} ${(b.priceBps / 100).toFixed(1)}% YES${read}${model}`;
+}
+
+/** The reading that decided a bet, in a few words, and the public URL it can be checked at. */
+export function proofOf(b: Bet) {
+  const r = b.resolution;
+  if (!r) return null;
+  const raw = typeof r.url === "string" ? r.url.split(" | ")[0] : "";
+  const url = raw ? (raw.startsWith("http") ? raw : "https://" + raw) : null;
+  const reading = typeof r.final === "string" ? `ESPN final ${r.final}`
+    : r.by === "coinbase-1m-open" ? `Coinbase ${String(r.feed)} opened at ${String(r.value)}${typeof r.t === "number" ? `, ${dateUtc(r.t)}` : ""}`
+    : typeof r.count === "number" ? `${r.count.toLocaleString("en-US")} on chain`
+    : r.how === "concession" ? "Signed concession" : r.how === "arbiter" ? "Arbiter ruling" : "Resolution reading";
+  return { reading, url, sig: r.sig };
 }
 
 export function tab(b: Bet): "live" | "opening" | "settled" {

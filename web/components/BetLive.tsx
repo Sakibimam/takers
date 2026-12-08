@@ -5,7 +5,7 @@ import FaceOff from "./FaceOff";
 import Chip from "./Chip";
 import Spark from "./Spark";
 import TradePanel from "./TradePanel";
-import { SRC_LABEL, acctUrl, clock, corners, dateUtc, isoUtc, pot, short, timeLeft, txUrl, usd, winner } from "@/lib/format";
+import { SRC_LABEL, acctUrl, corners, dateUtc, isoUtc, pot, priceLine, short, timeLeft, txUrl, usd, winner } from "@/lib/format";
 import type { Bet, TrailPoint } from "@/lib/types";
 
 const HIDE = new Set(["v", "res", "sig", "at", "sigB58"]);
@@ -77,7 +77,7 @@ export default function BetLive({ initial, trail }: { initial: Bet; trail: Trail
       </div>
       {bet.parent ? <Post parent={bet.parent} tw={bet.tw} big /> : <p className="post-text" style={{ fontSize: 30 }}>{bet.name}</p>}
       <FaceOff bet={bet} big />
-      {priceAt ? <p className="asof">{bet.market ? "Odds from the pool on Solana" : "Stakes from the vault on Solana"}, read {clock(priceAt)}</p> : null}
+      {priceAt && (bet.phase === "live" || bet.phase === "opening") ? <p className="asof">{priceLine(bet, priceAt)}</p> : null}
       {bet.parent ? <div className="qline"><span className="kicker">Settles on</span><span className="q">{bet.name}</span></div> : null}
 
       <div className="bet-grid">

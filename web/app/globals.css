@@ -175,6 +175,14 @@ img { display: block; }
   border-bottom: 1px solid var(--rule); border-radius: var(--r-panel); transition: background 120ms;
 }
 .row:hover { background: var(--paper-2); }
+.row { position: relative; }
+.row .cover { position: absolute; inset: 0; z-index: 1; border-radius: var(--r-panel); }
+.row .take, .row .proofline a { position: relative; z-index: 2; }
+.proofline { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: baseline; margin-top: var(--s3); font-size: 14px; }
+.seats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4); margin-top: var(--s3); }
+.seat { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); min-width: 0; }
+.seat + .seat { align-items: flex-end; text-align: right; }
+.seat .held { font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
 .row:hover .bar .seam { background: var(--paper-2); }
 .meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: center; margin-top: var(--s3); font-size: 13px; color: var(--ink-2); }
 .meta .m { display: inline-flex; gap: 6px; align-items: baseline; }

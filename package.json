@@ -9,6 +9,7 @@
     "build": "pnpm --dir web build",
     "dev": "pnpm --dir web dev",
     "verify-proof": "node scripts/verify-proof.cjs",
+    "price-check": "node scripts/price-integrity.cjs",
     "stale-swap": "node scripts/takers-stale-e2e.cjs"
   },
   "dependencies": {

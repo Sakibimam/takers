@@ -6,7 +6,7 @@ import { clientFor, fundAndWait, keypairWallet, loadSecondBurner } from "@/lib/b
 import { PublicKey } from "@solana/web3.js";
 import Post from "./Post";
 import FaceOff from "./FaceOff";
-import { BOT_HANDLE, SRC_LABEL, dateUtc } from "@/lib/format";
+import { SRC_LABEL, dateUtc } from "@/lib/format";
 import type { Bet, Parent } from "@/lib/types";
 
 interface Spec {
@@ -32,7 +32,7 @@ export default function NewBet({ tw }: { tw?: string }) {
   const [spec, setSpec] = useState<Spec | null>(null);
   const [busy, setBusy] = useState<"" | "preview" | "create">("");
   const [err, setErr] = useState<string | null>(null);
-  // Only a host holding the keeper key signs creates; elsewhere the bet opens from a "bet?" reply on X.
+  // Only a host holding a sponsor or keeper key signs creates.
   const [canCreate, setCanCreate] = useState<boolean | null>(null);
   useEffect(() => {
     fetch("/api/fund").then((r) => r.json()).then((j) => setCanCreate(Boolean(j.create ?? j.keeper))).catch(() => setCanCreate(false));
@@ -133,13 +133,7 @@ export default function NewBet({ tw }: { tw?: string }) {
             <div><dt>Pot, staked by two burners</dt><dd>20 mUSDC</dd></div>
           </dl>
           {canCreate === false ? (
-            <>
-              <a className="btn signal block" target="_blank" rel="noreferrer"
-                href={spec.tw ? `https://x.com/intent/tweet?in_reply_to=${spec.tw}&text=${encodeURIComponent(`bet? ${BOT_HANDLE}`)}` : `https://x.com/intent/tweet?text=${encodeURIComponent(`${spec.question} bet? ${BOT_HANDLE}`)}`}>
-                Reply bet? on X
-              </a>
-              <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>Bets open from X: reply <b>bet?</b> under the claim and tag <b>{BOT_HANDLE}</b>. The Takers keeper reads the reply, writes these terms into the create transaction and opens the bet on Solana.</p>
-            </>
+            <p style={{ fontSize: 13, color: "var(--ink-2)", marginBottom: 0 }}>This host previews terms. Bets open on the Takers app at takers-chi.vercel.app/new.</p>
           ) : (
             <>
               <button className="btn signal block" disabled={busy !== "" || qb < 1 || qb > 64 || canCreate === null || w.status !== "ready"} onClick={create}>{busy === "create" ? (step || "Opening the bet on Solana") : "Open this bet and stake both sides"}</button>
@@ -154,7 +148,6 @@ export default function NewBet({ tw }: { tw?: string }) {
             <li><span>Price claims on BTC, ETH or SOL settle from the Coinbase price at the deadline, checked against the Pyth feed on Solana.</span></li>
             <li><span>NFL games in the next week settle from the ESPN final score.</span></li>
             <li><span>Anything else settles by concession from the losing side or a named arbiter.</span></li>
-            <li><span>On X, reply <b>bet?</b> under the claim and tag <b>{BOT_HANDLE}</b>; the keeper opens the bet from that reply.</span></li>
           </ol>
         </aside>
       )}

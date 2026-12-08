@@ -2,7 +2,7 @@ import { hasKeeperKey, lib, invalidate } from "@/lib/server";
 import { errMsg, ipOf, json, limited } from "@/lib/ratelimit";
 export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
-  if (!hasKeeperKey()) return json({ ok: false, error: "Concessions are signed into the resolve transaction by the Takers keeper. Reply concede under the bet on X and the keeper settles it.", code: "no-keeper" }, 503);
+  if (!hasKeeperKey()) return json({ ok: false, error: "Concessions are signed into the resolve transaction by the Takers keeper. This host holds no keeper key.", code: "no-keeper" }, 503);
   const b = await req.json().catch(() => null);
   if (!b || typeof b.vault !== "string" || !["yes", "no"].includes(b.side) || typeof b.wallet !== "string" || typeof b.signatureB58 !== "string" || typeof b.message !== "string") {
     return json({ ok: false, error: "vault, side, wallet, signatureB58 and message are required" }, 400);
