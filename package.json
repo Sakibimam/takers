@@ -1,0 +1,23 @@
+{
+  "name": "takers",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "e2e": "node scripts/takers-e2e.cjs",
+    "keeper": "node keeper/takers-keeper.cjs",
+    "test": "node --test keeper/parse.test.cjs",
+    "build": "pnpm --dir web build",
+    "dev": "pnpm --dir web dev",
+    "verify-proof": "node scripts/verify-proof.cjs",
+    "price-check": "node scripts/price-integrity.cjs",
+    "stale-swap": "node scripts/takers-stale-e2e.cjs"
+  },
+  "dependencies": {
+    "@pm-amm/sdk": "0.2.0",
+    "@solana/web3.js": "^1.98.0",
+    "@anchor-lang/core": "^1.0.0",
+    "@solana/spl-token": "^0.4.0",
+    "bs58": "^6.0.0",
+    "tweetnacl": "^1.0.3"
+  }
+}

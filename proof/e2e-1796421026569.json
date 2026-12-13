@@ -1,0 +1,183 @@
+{
+  "started": "2026-12-04T21:48:50.170Z",
+  "finished": "2026-12-04T21:50:26.569Z",
+  "cluster": "devnet",
+  "program": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "vaults": {
+    "A": "8p1TuHqwNFiJXefiqiCDwyRnr7A2P9wpwwt6J78gZCPu",
+    "B": "HPBobQxg2RWpyE7rNJcpUcfAbzwr6anu5cskJxBxVctb",
+    "C": "9JQobwaDsZr4ZzuKQxYHdZoNtbUr6RwqhfiGx8GNb2r8"
+  },
+  "markets": {
+    "A": "9oWLebodvvMfgzyNLg1W8oUHdAtfgocTkyHi9Zc4BRRu",
+    "B": "dua9P6ahpxV1HScKopwMFg2Y4gEkFCCFqMw4iHe8NrC",
+    "C": "5d8QnXXdaKWDzHiYVPBDWVcmFRrtM3rCpWqtS8cTvyfa"
+  },
+  "pythReading": {
+    "v": 1,
+    "res": 1,
+    "src": "pyth",
+    "feed": "SOL",
+    "acct": "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE",
+    "value": 61.002063,
+    "slot": 477530415,
+    "publish": 1796420905,
+    "cmp": "above",
+    "strike": 61.58,
+    "xchk": "coinbase",
+    "xv": 60.89,
+    "side": "no"
+  },
+  "measurements": {
+    "setup": {
+      "vA": "8p1TuHqwNFiJXefiqiCDwyRnr7A2P9wpwwt6J78gZCPu",
+      "vB": "HPBobQxg2RWpyE7rNJcpUcfAbzwr6anu5cskJxBxVctb",
+      "vC": "9JQobwaDsZr4ZzuKQxYHdZoNtbUr6RwqhfiGx8GNb2r8",
+      "launchBps": 6000,
+      "priceA0": 0.6008,
+      "priceA1": 0.6643,
+      "feeDelta": 0.1,
+      "commitClosedCode": "CommitPhaseClosed",
+      "beforeEndKeeper": "MarketNotExpired",
+      "beforeEndMallory": "Unauthorized",
+      "markets": {
+        "A": "9oWLebodvvMfgzyNLg1W8oUHdAtfgocTkyHi9Zc4BRRu",
+        "B": "dua9P6ahpxV1HScKopwMFg2Y4gEkFCCFqMw4iHe8NrC",
+        "C": "5d8QnXXdaKWDzHiYVPBDWVcmFRrtM3rCpWqtS8cTvyfa"
+      }
+    },
+    "claimsA": {
+      "winner": "bob",
+      "loser": "alice",
+      "wPay": 54.94999900000005,
+      "lPay": 0,
+      "marketVaultLeft": 0.000001,
+      "betVaultLeft": 0
+    },
+    "claimB": {
+      "aPay": 19.999999000000003
+    },
+    "voidC": {
+      "alice": 4.9999990000000025,
+      "bob": 4.999999999999886
+    }
+  },
+  "signatures": [
+    {
+      "label": "A create",
+      "sig": "39JD3kePJLqaAQsfGPtGHqWo1UBfxTb13tXbo14YcaFhYB7zs7xxrHF1FPReio3TiFzW2KYYLdc8FQQL1WydKHc",
+      "url": "https://solscan.io/tx/39JD3kePJLqaAQsfGPtGHqWo1UBfxTb13tXbo14YcaFhYB7zs7xxrHF1FPReio3TiFzW2KYYLdc8FQQL1WydKHc?cluster=devnet"
+    },
+    {
+      "label": "B create",
+      "sig": "3Gk7ADJbAafsCSaPWF6zxdGZuokp2E2BAHyEeBUWoWcM7xy1Sxsi98Zd4tfJiWeRtUJ2wXR2T2TQH6Tos2Bj3d3T",
+      "url": "https://solscan.io/tx/3Gk7ADJbAafsCSaPWF6zxdGZuokp2E2BAHyEeBUWoWcM7xy1Sxsi98Zd4tfJiWeRtUJ2wXR2T2TQH6Tos2Bj3d3T?cluster=devnet"
+    },
+    {
+      "label": "C create",
+      "sig": "3UhhhBD9n3uVP7sKjc5odDGMbwUByfi45xuejeFxPRXAPwjtH71HJWT7BFvUd6Kd2weSUnFvfMHpJzhQqhXXNPgs",
+      "url": "https://solscan.io/tx/3UhhhBD9n3uVP7sKjc5odDGMbwUByfi45xuejeFxPRXAPwjtH71HJWT7BFvUd6Kd2weSUnFvfMHpJzhQqhXXNPgs?cluster=devnet"
+    },
+    {
+      "label": "A alice YES 30",
+      "sig": "4jYdwDV9kLuuU5mXJ2KxAG26K5kovQmnogZhmAmwbWHvqHtUw47yCNH8GzFRabb4Hn8G7tchANmJvFxo7gwtdNHb",
+      "url": "https://solscan.io/tx/4jYdwDV9kLuuU5mXJ2KxAG26K5kovQmnogZhmAmwbWHvqHtUw47yCNH8GzFRabb4Hn8G7tchANmJvFxo7gwtdNHb?cluster=devnet"
+    },
+    {
+      "label": "A bob NO 20",
+      "sig": "3tQoUSNsW7uWzftwaH3sMCscF9uDqB3h5uhCaLRwrVPNftjktGnEHVqAbW2QXkVJtWN1cz5PgV3wFm8f3RkXSNsS",
+      "url": "https://solscan.io/tx/3tQoUSNsW7uWzftwaH3sMCscF9uDqB3h5uhCaLRwrVPNftjktGnEHVqAbW2QXkVJtWN1cz5PgV3wFm8f3RkXSNsS?cluster=devnet"
+    },
+    {
+      "label": "B alice YES 10",
+      "sig": "2VTq8jrqbSyU1hqGJhkJcGgnUYWZ7MvbBVHy1fnCFo9HechAJvAqC7tucxv2tB2naTcoCr3XH2M8o3onE1dFogij",
+      "url": "https://solscan.io/tx/2VTq8jrqbSyU1hqGJhkJcGgnUYWZ7MvbBVHy1fnCFo9HechAJvAqC7tucxv2tB2naTcoCr3XH2M8o3onE1dFogij?cluster=devnet"
+    },
+    {
+      "label": "B bob NO 10",
+      "sig": "2LCcaZ3TpT2YwsRonbhGtrxuQWvUhBBLFoVg9qL8TkwTBDRpC7CQ8mz6vVN4n8n4cYs6HhWX9kGkGnzpXA7zPTLR",
+      "url": "https://solscan.io/tx/2LCcaZ3TpT2YwsRonbhGtrxuQWvUhBBLFoVg9qL8TkwTBDRpC7CQ8mz6vVN4n8n4cYs6HhWX9kGkGnzpXA7zPTLR?cluster=devnet"
+    },
+    {
+      "label": "C alice YES 5",
+      "sig": "3VQ9AA5mAqBq63M7CqtCeLRLdNSYU5F2rUmaqZjm5LLYF7KwPA51BZnqGjmtZoojgXM92YabT7rmcQcDouKTAYLV",
+      "url": "https://solscan.io/tx/3VQ9AA5mAqBq63M7CqtCeLRLdNSYU5F2rUmaqZjm5LLYF7KwPA51BZnqGjmtZoojgXM92YabT7rmcQcDouKTAYLV?cluster=devnet"
+    },
+    {
+      "label": "C bob NO 5",
+      "sig": "5Q5KdzjMvCKsoVo9ddgHwnhKp4F5RBDU93grhssaSb1YLQHxFCABpgXFrD2GVGC6gF7EnXqrMuMxRkCog4pKwYsp",
+      "url": "https://solscan.io/tx/5Q5KdzjMvCKsoVo9ddgHwnhKp4F5RBDU93grhssaSb1YLQHxFCABpgXFrD2GVGC6gF7EnXqrMuMxRkCog4pKwYsp?cluster=devnet"
+    },
+    {
+      "label": "A launch",
+      "sig": "sFi9ESnEXGbGWjJym1uJVrpTceMVLfHmDFqrTo8bzWRBsQdPnCMynHrxF7rMVEYsVkzyJ5yhRDMfcQFUyqjy2gg",
+      "url": "https://solscan.io/tx/sFi9ESnEXGbGWjJym1uJVrpTceMVLfHmDFqrTo8bzWRBsQdPnCMynHrxF7rMVEYsVkzyJ5yhRDMfcQFUyqjy2gg?cluster=devnet"
+    },
+    {
+      "label": "B launch",
+      "sig": "2Sf2yXjcf9xnaGJyzThVqhCo7F5o8uXh9ghrzFfeL5tiH26uD2WpwaD98WGm9rTYseND4zjY1us3Gmv51tQqKb2S",
+      "url": "https://solscan.io/tx/2Sf2yXjcf9xnaGJyzThVqhCo7F5o8uXh9ghrzFfeL5tiH26uD2WpwaD98WGm9rTYseND4zjY1us3Gmv51tQqKb2S?cluster=devnet"
+    },
+    {
+      "label": "C launch",
+      "sig": "5XU72dbUDwud3EaU6vMJbLvpN6ePnGVEz6Mo5okyg4MGenTdv9w1865TRxeFNK8K3xbCF1xGbHZ7JPquuHewiDo9",
+      "url": "https://solscan.io/tx/5XU72dbUDwud3EaU6vMJbLvpN6ePnGVEz6Mo5okyg4MGenTdv9w1865TRxeFNK8K3xbCF1xGbHZ7JPquuHewiDo9?cluster=devnet"
+    },
+    {
+      "label": "A carol buys 5 mUSDC YES",
+      "sig": "K6AAMRPDzLjB5wLXZ9GJ8HafDF6XFbmCHXt97Qtte273zkL285iNh3CNvYLsH6Z1WDxn9bU8Yvv9uggCdvdq9CC",
+      "url": "https://solscan.io/tx/K6AAMRPDzLjB5wLXZ9GJ8HafDF6XFbmCHXt97Qtte273zkL285iNh3CNvYLsH6Z1WDxn9bU8Yvv9uggCdvdq9CC?cluster=devnet"
+    },
+    {
+      "label": "B resolve (concession)",
+      "sig": "5AjLbyrnnLSsDn1CNQQZrJoyyxHp2bFKTNCPuyDUxQFDLWF8n5kENwFixdxK5vRUzGfdmQCFyLE4QyR6d6eyzWrL",
+      "url": "https://solscan.io/tx/5AjLbyrnnLSsDn1CNQQZrJoyyxHp2bFKTNCPuyDUxQFDLWF8n5kENwFixdxK5vRUzGfdmQCFyLE4QyR6d6eyzWrL?cluster=devnet"
+    },
+    {
+      "label": "B settle",
+      "sig": "5kmi2zECLVjbhnQuFhsLc8bcC29Zu1VQLvZi7P9UcrYVtA3gzty91Ji6a5mzZKyuicNtBW6g44fgfJ79L7vdL4FX",
+      "url": "https://solscan.io/tx/5kmi2zECLVjbhnQuFhsLc8bcC29Zu1VQLvZi7P9UcrYVtA3gzty91Ji6a5mzZKyuicNtBW6g44fgfJ79L7vdL4FX?cluster=devnet"
+    },
+    {
+      "label": "A resolve (pyth memo)",
+      "sig": "5hXSKonUd3Wyc6jmo8djqJTTbFbLgeR9yBkgBQpDMYskuKSn9eirSp2tPCyVjGeKyFoj8QuxMzyEbiFKgfY1JKeK",
+      "url": "https://solscan.io/tx/5hXSKonUd3Wyc6jmo8djqJTTbFbLgeR9yBkgBQpDMYskuKSn9eirSp2tPCyVjGeKyFoj8QuxMzyEbiFKgfY1JKeK?cluster=devnet"
+    },
+    {
+      "label": "A settle",
+      "sig": "2Vq8aUqQkN5sCa4fS8wB7XTKVvNvbbW1ULNZ7Ha4ZB4nzuerQFGGvYDwgAFyHtS6anCPk9C3Ukk7xfv4EE7ooggg",
+      "url": "https://solscan.io/tx/2Vq8aUqQkN5sCa4fS8wB7XTKVvNvbbW1ULNZ7Ha4ZB4nzuerQFGGvYDwgAFyHtS6anCPk9C3Ukk7xfv4EE7ooggg?cluster=devnet"
+    },
+    {
+      "label": "A claim winner",
+      "sig": "5qN8eJSc7k31HdogZ6pSJ27gWASAkp6KhVeviis9T342jfmwR7AXSjLKqauU9Z7obZYQ2if7cyoUqy88hyVzFhmi",
+      "url": "https://solscan.io/tx/5qN8eJSc7k31HdogZ6pSJ27gWASAkp6KhVeviis9T342jfmwR7AXSjLKqauU9Z7obZYQ2if7cyoUqy88hyVzFhmi?cluster=devnet"
+    },
+    {
+      "label": "A claim loser",
+      "sig": "EWeetAsHBMQYkF4MegQ4V394AkcNWWeG6acFVsWmnQfNeKuwshwQBNb2MTxdhdFoHkG8NQAEeF41tzSYAVdLUDD",
+      "url": "https://solscan.io/tx/EWeetAsHBMQYkF4MegQ4V394AkcNWWeG6acFVsWmnQfNeKuwshwQBNb2MTxdhdFoHkG8NQAEeF41tzSYAVdLUDD?cluster=devnet"
+    },
+    {
+      "label": "B alice claim",
+      "sig": "2GzDPxj9abWgn9VnuDQ5mumnHndcL1iMP27ZNGmmuupSPcQ9Q5Cxo7smS3qbFDQVFpoSDAuoxDfjyFXWeNe5HQrP",
+      "url": "https://solscan.io/tx/2GzDPxj9abWgn9VnuDQ5mumnHndcL1iMP27ZNGmmuupSPcQ9Q5Cxo7smS3qbFDQVFpoSDAuoxDfjyFXWeNe5HQrP?cluster=devnet"
+    },
+    {
+      "label": "C void by mallory (stranger)",
+      "sig": "4Ho1xTfJVKFW7aHKYSRhCS5fzPSu7FXBq9Qzv7jLThurH9ciRrXdRGmRBX8AGPrCVwC74LA2RpkqQEqzHUqjMH6b",
+      "url": "https://solscan.io/tx/4Ho1xTfJVKFW7aHKYSRhCS5fzPSu7FXBq9Qzv7jLThurH9ciRrXdRGmRBX8AGPrCVwC74LA2RpkqQEqzHUqjMH6b?cluster=devnet"
+    },
+    {
+      "label": "C alice claim",
+      "sig": "5JVFyQPFbrrTWGWyQqgU1H1FaiTVRR2Tx4ekwKw3E5kkunjxofHdosN5GrNVz3nvuM8urBnKfDm6gHy1B8DpHBNv",
+      "url": "https://solscan.io/tx/5JVFyQPFbrrTWGWyQqgU1H1FaiTVRR2Tx4ekwKw3E5kkunjxofHdosN5GrNVz3nvuM8urBnKfDm6gHy1B8DpHBNv?cluster=devnet"
+    },
+    {
+      "label": "C bob claim",
+      "sig": "4FKbrMMkNEzVHsQnBnEJWYFiKvKaQLmXnCqd5YthBw1b9v4VFFtEMh81e7vDRNqcnj2DyVGWTC9hPh5mYHv9cVLq",
+      "url": "https://solscan.io/tx/4FKbrMMkNEzVHsQnBnEJWYFiKvKaQLmXnCqd5YthBw1b9v4VFFtEMh81e7vDRNqcnj2DyVGWTC9hPh5mYHv9cVLq?cluster=devnet"
+    }
+  ],
+  "failures": 0
+}

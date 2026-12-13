@@ -1,0 +1,93 @@
+{
+ "title": "Buy, sell & trade Ethereum and other top tokens on Uniswap",
+ "h1": null,
+ "h2": {
+  "text": "0",
+  "font": "Basel, sans-serif",
+  "size": "36px",
+  "weight": "485",
+  "tracking": "normal",
+  "leading": "36px",
+  "color": "rgba(255, 255, 255, 0.38)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "radius": "0px",
+  "padding": "0px",
+  "border": "0px solid oklch(1 0 0 / 0.1)",
+  "transform": "none",
+  "features": "normal"
+ },
+ "h3": null,
+ "body": {
+  "text": "Skip to content\nUniswap\nTrade\nExplore\nLaunches\nBeta\nPool\nPor",
+  "font": "Basel, sans-serif",
+  "size": "16px",
+  "weight": "485",
+  "tracking": "normal",
+  "leading": "24px",
+  "color": "oklch(0.985 0 0)",
+  "bg": "rgb(19, 19, 19)",
+  "radius": "0px",
+  "padding": "0px",
+  "border": "0px solid oklch(1 0 0 / 0.1)",
+  "transform": "none",
+  "features": "normal"
+ },
+ "p": null,
+ "a": {
+  "text": "Skip to content",
+  "font": "Basel, sans-serif",
+  "size": "16px",
+  "weight": "485",
+  "tracking": "normal",
+  "leading": "24px",
+  "color": "rgb(255, 55, 199)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "radius": "0px",
+  "padding": "0px",
+  "border": "0px solid oklch(1 0 0 / 0.1)",
+  "transform": "none",
+  "features": "normal"
+ },
+ "button": {
+  "text": "Connect",
+  "font": "Basel, sans-serif",
+  "size": "16px",
+  "weight": "485",
+  "tracking": "normal",
+  "leading": "24px",
+  "color": "oklch(0.985 0 0)",
+  "bg": "rgb(255, 55, 199)",
+  "radius": "12px",
+  "padding": "8px 12px",
+  "border": "1px solid rgba(0, 0, 0, 0)",
+  "transform": "none",
+  "features": "normal"
+ },
+ "input": {
+  "text": "",
+  "font": "Basel, -apple-system, system-ui, \"system-ui\", \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+  "size": "36px",
+  "weight": "485",
+  "tracking": "normal",
+  "leading": "43.2px",
+  "color": "rgb(255, 255, 255)",
+  "bg": "rgba(0, 0, 0, 0)",
+  "radius": "0px",
+  "padding": "0px",
+  "border": "0px solid rgba(0, 0, 0, 0)",
+  "transform": "none",
+  "features": "normal"
+ },
+ "loadedFonts": [
+  "Basel"
+ ],
+ "htmlBg": "rgb(0, 0, 0)",
+ "textLen": 386,
+ "height": 900,
+ "url": "https://app.uniswap.org/swap",
+ "viewport": [
+  1440,
+  900
+ ],
+ "lumaStddev": 13.4
+}

@@ -1,0 +1,16 @@
+node_modules
+.env
+.env.local
+.keys/
+.progress/
+.next
+web/.next
+web/node_modules
+*.log
+.DS_Store
+proof/tmp
+.keeper/
+.ref/
+.vercel
+web/tsconfig.tsbuildinfo
+.tk*.cjs

@@ -1,0 +1,170 @@
+{
+ "471c3e30e20cbb6e": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/ClemensCrypto/status/2128935088218153326",
+  "file": "DEMAND.md",
+  "line": 6,
+  "at": "2026-12-04"
+ },
+ "0e23c0befcb91714": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/ClemensCrypto/status/2128924676000747911",
+  "file": "DEMAND.md",
+  "line": 13,
+  "at": "2026-12-04"
+ },
+ "3d47e98ecf6a180d": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/TheSurvivalPodc/status/2128906804591833206",
+  "file": "DEMAND.md",
+  "line": 20,
+  "at": "2026-12-04"
+ },
+ "19955b65a943ae54": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/harkl_/status/2128921477970010601",
+  "file": "DEMAND.md",
+  "line": 27,
+  "at": "2026-12-04"
+ },
+ "a4fe45b690d3e0ce": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://x.com/Knut1909/status/2128943975931220122",
+  "file": "DEMAND.md",
+  "line": 34,
+  "at": "2026-12-04"
+ },
+ "e2d4dddca6a09ed7": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://beincrypto.com/calacanis-bitcoin-bet-all-time-high/",
+  "file": "DEMAND.md",
+  "line": 41,
+  "at": "2026-12-04"
+ },
+ "f2d02c1232cb046c": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://www.vancouverpx.ca/blog/how-to-run-your-own-prediction-market-to-bet-with-friends",
+  "file": "DEMAND.md",
+  "line": 48,
+  "at": "2026-12-04"
+ },
+ "d703ed1478fb9aab": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://news.ycombinator.com/item?id=46632271",
+  "file": "DEMAND.md",
+  "line": 55,
+  "at": "2026-12-04"
+ },
+ "03d0f90bca4f385e": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://news.ycombinator.com/item?id=49802915",
+  "file": "DEMAND.md",
+  "line": 62,
+  "at": "2026-12-04"
+ },
+ "c2da910f8f2d0707": {
+  "ok": true,
+  "why": "quote found",
+  "url": "https://arxiv.org/abs/2607.17428",
+  "file": "DEMAND.md",
+  "line": 69,
+  "at": "2026-12-04"
+ },
+ "e779ca47a5bc327c": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.npmjs.com/package/@pythnetwork/pyth-solana-receiver",
+  "file": "EDGE.md",
+  "line": 8,
+  "at": "2026-12-04"
+ },
+ "5e44c010d1bc554a": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://arxiv.org/abs/2607.17428",
+  "file": "EDGE.md",
+  "line": 15,
+  "at": "2026-12-04"
+ },
+ "b0bc6c1388f95370": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.paradigm.xyz/2024/11/pm-amm",
+  "file": "EDGE.md",
+  "line": 22,
+  "at": "2026-12-04"
+ },
+ "49606ba4bd7c63fc": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.npmjs.com/package/@solana/kit",
+  "file": "EDGE.md",
+  "line": 29,
+  "at": "2026-12-04"
+ },
+ "9d064ec9cfc6693e": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.npmjs.com/package/@solana/pay",
+  "file": "EDGE.md",
+  "line": 36,
+  "at": "2026-12-04"
+ },
+ "b205019249ebf254": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.npmjs.com/package/@solana/spl-memo",
+  "file": "EDGE.md",
+  "line": 43,
+  "at": "2026-12-04"
+ },
+ "8228fe6eed7d8a2a": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.npmjs.com/package/@solana/actions",
+  "file": "EDGE.md",
+  "line": 50,
+  "at": "2026-12-04"
+ },
+ "7c768abf2ccfab0f": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://www.npmjs.com/package/@pythnetwork/hermes-client",
+  "file": "EDGE.md",
+  "line": 57,
+  "at": "2026-12-04"
+ },
+ "d906e22043d7b340": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://arxiv.org/abs/2603.22596",
+  "file": "EDGE.md",
+  "line": 64,
+  "at": "2026-12-04"
+ },
+ "79b42b5f59e1e066": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://x.com/ClemensCrypto/status/2128935088218153326",
+  "file": "USERS.md",
+  "line": 17,
+  "at": "2026-12-04"
+ },
+ "939d4b68b4957416": {
+  "ok": true,
+  "why": "reachable",
+  "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
+  "file": "USERS.md",
+  "line": 22,
+  "at": "2026-12-04"
+ }
+}
